@@ -7,9 +7,33 @@ Tài liệu này bổ sung cho [ban-giao-gan-nhan.md](ban-giao-gan-nhan.md) (26/
 
 Tóm tắt:
 - Dữ liệu đã thu xong. Người duyệt thứ nhất đã gán nhãn hết.
-- **Việc chặn đường là giai đoạn duyệt mù.** Bảng 2.167 tên vẫn chưa điền dòng nào. Chưa có kết quả này thì chưa đo được độ đồng thuận giữa hai người duyệt, mà bài báo dữ liệu bắt buộc phải có con số đó.
+- ~~Việc chặn đường là giai đoạn duyệt mù.~~ Cuối ngày 30/11, chủ nhiệm đề tài quyết định không dùng người duyệt thứ hai, mà dùng lượt duyệt mù bằng AI. Xem mục 0.
 
-## 1. Bộ dữ liệu hiện tại
+## 0. Cập nhật cuối ngày 30/11: các mục dưới đây đã xử lý
+
+Chủ nhiệm đề tài quyết định **không có người duyệt thứ hai**. Lượt duyệt mù bằng AI của cộng sự (`r2-ai-independent-20261130`) được dùng làm lượt hai. Mục 3.1 vì vậy không còn chặn đường. Những việc đã làm:
+
+| Mục | Việc | Kết quả | Ở đâu |
+|---|---|---|---|
+| 3.1 | Đồng thuận hai lượt duyệt mù (AI–AI) | 97,1%, κ 0,949; tên đọc được nội dung: 95,7%, κ 0,863 | `data/release/labels-v3-20261130/agreement.json` |
+| 3.2a | Quy ước 404 | thay bằng cờ `releases_removed` (320 tên), không đổi nhãn | quy trình, mục 10 |
+| 3.2b, 3.3 | Bậc bằng chứng và dấu hiệu chủ đích cho nhóm tên bịa bị đăng ký | 6 `observed` / 93 `release` / 34 `cutoff`; các cột dấu hiệu | `python -m slopcollect.review.intent` → `data/review/intent_P3.csv` |
+| 3.3 | Đối chiếu bất đồng và rà sâu nhóm không chắc | 160 tên đối chiếu, 22 đổi nhãn; 4 tên có bằng chứng Wayback chuyển sang có từ trước mốc | quy trình, mục 9b; `data/review/reconcile_20261130.csv` |
+| 3.3 | Đọc tay 27 tên mới bị đăng ký | 6 rỗng (thứ tự quan sát trực tiếp), 1 Amazon giữ tên, 19 dự án thật, 1 không còn file | `data/resnapshot/20261130/manual_review.csv` |
+| 3.4 | Tỷ lệ bịa tên theo model, có khoảng tin cậy | bảng theo model | `python -m slopcollect.review.rates` → `data/exports/rates-20261130/` |
+| 3.4 | Chạy lại độ lặp lại và bộ phát hiện với nhãn mới | độ lặp lại gần như không đổi; bộ phát hiện xem `data/exports/detector-20261130*` | |
+| 3.4 | Mô tả bộ dữ liệu và chính sách công bố | đã viết; còn một quyết định đối ngoại (gửi danh sách cho PyPI) | [phat-hanh-du-lieu.md](phat-hanh-du-lieu.md) |
+| | Kiểm lại mốc dữ liệu của 22 model | 7 chính thức, 6 cộng đồng, 9 không công bố (dùng ngày phát hành làm giới hạn trên); lưới giữ thêm 305 tên, đã duyệt | quy trình, mục 9c; `configs/cutoffs.toml` |
+| | Khóa bộ nhãn | `labels-v3-20261130`, có SHA-256 từng tệp (v1, v2 bị thay cùng ngày, chưa phát hành) | `python -m slopcollect.review.freeze` |
+| | Phiếu kiểm thủ công trả về | AI (Codex) điền, người duyệt lại; khớp 64%; 756/900 dòng lệch là "chưa kiểm được"; nhận 15 sửa đổi; phát hiện lỗi chỉ đọc bản mới nhất, quét mọi phiên bản, 45 tên thành gói thật | quy trình, mục 9d; `data/release/labels-v3-20261130/manual_check_summary.json` |
+| | Phần còn lại (chủ nhiệm đề tài chọn để R1 kiểm, chủ nhiệm duyệt chốt) | 36 tên tranh cãi: giữ nhãn cả 36; 280 mẫu trích tên: 278 đúng, 2 lỗi đọc thành `extraction_error`; 22 mốc model kèm nguồn | `data/review/kiem-tra-30-11/`; quy trình, mục 9e |
+| | Phiếu kiểm tra thủ công cho người, một lần duy nhất | 2.499 tên + 280 mẫu trích tên + 22 mốc model | `python -m slopcollect.review.manual_sheet` |
+
+**Đề nghị với cộng sự:**
+- Dùng bản `labels-v3-20261130` làm bộ nhãn chính. Các bản `p3-consolidated-v1` và `p3-internet-audit-20261130-v1` giữ làm tham khảo.
+- `label_current` của đợt tra Internet không dùng làm nhãn chính (mục 3.2a).
+
+## 1. Bộ dữ liệu hiện tại (trạng thái sáng 30/11, trước khi đối chiếu)
 
 Trạng thái PyPI lấy theo bản chụp ngày 12/11/2026. Tổng số tên các model đã gợi ý: **79.685**.
 

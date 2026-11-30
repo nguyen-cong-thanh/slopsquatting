@@ -179,24 +179,40 @@ def _top_names(src: str) -> list[str]:
     return out
 
 
-def _pick_file(raw: dict) -> dict | None:
-    urls = raw.get("urls") or []
-    if not urls:  # phiên bản mới nhất không có file: lấy bản gần nhất có file
-        for v in sorted(raw.get("releases", {}), key=lambda v: max((f.get("upload_time") or "" for f in raw["releases"][v]), default=""), reverse=True):
-            if raw["releases"][v]:
-                urls = raw["releases"][v]
-                break
-    if not urls:
-        return None
-    wheels = [u for u in urls if u["filename"].endswith(".whl")]
+def _best_file(files: list[dict]) -> dict | None:
+    wheels = [u for u in files if u["filename"].endswith(".whl")]
     pure = [u for u in wheels if u["filename"].endswith("-none-any.whl")]
-    return (pure or wheels or urls)[0]
+    return (pure or wheels or files or [None])[0]
 
 
-def fetch_content(raw: dict, cache: dict[str, dict]) -> dict[str, Any]:
-    f = _pick_file(raw)
-    if f is None:
-        return {"content": "no_files"}
+def _pick_file(raw: dict) -> dict | None:
+    """Tệp của phiên bản mới nhất có tệp (giữ để tương thích)."""
+    cands = _candidate_files(raw)
+    return cands[0][1] if cands else None
+
+
+def _candidate_files(raw: dict, n_largest: int = 4) -> list[tuple[str, dict]]:
+    """Các tệp cần đọc: bản mới nhất có tệp, bản đầu tiên, và n_largest bản có tệp lớn nhất (mỗi bản một tệp).
+
+    Trước 30/11/2026 chỉ đọc bản mới nhất. Gói từng có code rồi về sau thay bằng bản rỗng hoặc vỏ trỏ sang gói khác
+    vì vậy bị xếp nhầm là rỗng/giữ chỗ (quy trình, mục 9d). Thứ tự trả về: bản mới nhất trước."""
+    vers = []
+    for v, fs in (raw.get("releases") or {}).items():
+        f = _best_file(fs or [])
+        if f:
+            vers.append((max((x.get("upload_time_iso_8601") or x.get("upload_time") or "") for x in fs), v, f))
+    if not vers:
+        urls = raw.get("urls") or []
+        f = _best_file(urls)
+        return [((raw.get("info") or {}).get("version") or "", f)] if f else []
+    vers.sort()
+    picked: dict[str, dict] = {}
+    for t, v, f in [vers[-1], vers[0], *sorted(vers, key=lambda x: -(x[2].get("size") or 0))[:n_largest]]:
+        picked.setdefault(v, f)
+    return list(picked.items())
+
+
+def _analyse_file(f: dict, cache: dict[str, dict]) -> dict[str, Any]:
     key = f["filename"]
     if key in cache and ("n_vendored" in cache[key] or cache[key].get("content") != "ok"):
         return cache[key]
@@ -210,6 +226,31 @@ def fetch_content(raw: dict, cache: dict[str, dict]) -> dict[str, Any]:
             res = {"content": "error", "file": key, "error": str(e)[:200]}
     cache[key] = res
     return res
+
+
+def fetch_content(raw: dict, cache: dict[str, dict]) -> dict[str, Any]:
+    """Nội dung gói xét trên MỌI phiên bản (bản mới nhất, bản đầu, các bản lớn nhất): nếu bản mới nhất không có chức năng
+    mà một bản khác có, trả về bản có nhiều code chức năng nhất, kèm cờ latest_functional = False."""
+    cands = _candidate_files(raw)
+    if not cands:
+        return {"content": "no_files"}
+    latest_v, latest_f = cands[0]
+    latest = _analyse_file(latest_f, cache)
+    out = {**latest, "version": latest_v, "versions_checked": 1, "latest_functional": None}
+    if latest.get("content") != "ok":
+        return out
+    out["latest_functional"] = bool(has_function(latest))
+    if out["latest_functional"] or len(cands) == 1:
+        return out
+    best = None
+    for v, f in cands[1:]:
+        r = _analyse_file(f, cache)
+        out["versions_checked"] += 1
+        if r.get("content") == "ok" and has_function(r) and (best is None or (r.get("func_lines") or 0) > (best[1].get("func_lines") or 0)):
+            best = (v, r)
+    if best:
+        out = {**best[1], "version": best[0], "versions_checked": out["versions_checked"], "latest_functional": False}
+    return out
 
 
 # ---------- phạm vi và bằng chứng từ CSDL ----------

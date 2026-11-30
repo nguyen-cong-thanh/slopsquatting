@@ -105,7 +105,7 @@ Hàm `slopcollect.timing.timing` trả về một trong ba kết luận:
 | Kết luận | Điều kiện |
 |---|---|
 | `after` | Có **ít nhất một** model đã gợi ý tên mà mốc dữ liệu cộng 30 ngày sớm hơn lần tải lên đầu tiên. |
-| `before` | Lần tải lên đầu tiên không muộn hơn mốc cộng 30 ngày của **mọi** model đã gợi ý tên. Có hai ràng buộc: (1) nếu một model chỉ có mốc giới hạn trên thì gói còn phải ra đời trước mốc chính xác sớm nhất trong nghiên cứu (31/10/2023), vì mốc thật của model đó có thể sớm hơn nhiều; (2) dự án chỉ có metadata, chưa từng có lần tải lên, cũng là `before`, vì PyPI.org (Warehouse, từ 04/2018) chỉ tạo dự án khi có file tải lên. |
+| `before` | Lần tải lên đầu tiên không muộn hơn mốc cộng 30 ngày của **mọi** model đã gợi ý tên. Có hai ràng buộc: (1) nếu một model chỉ có mốc giới hạn trên thì gói còn phải ra đời trước mốc chính xác sớm nhất trong nghiên cứu (01/10/2023, Mistral, từ 30/11/2026; trước đó 31/10/2023), vì mốc thật của model đó có thể sớm hơn nhiều; (2) dự án chỉ có metadata, chưa từng có lần tải lên, cũng là `before`, vì PyPI.org (Warehouse, từ 04/2018) chỉ tạo dự án khi có file tải lên. |
 | `unknown` | Các trường hợp còn lại: thiếu ngày tải lên, có model chưa rõ mốc, hoặc chỉ có mốc giới hạn trên. |
 
 **Dự án không có ngày tải lên** (dự án còn trong danh sách PyPI nhưng không còn file nào). Công cụ lấy số thứ tự của sự kiện cuối cùng trên dự án (`_last-serial`, Simple API) rồi đổi ra ngày. Bảng đổi được lập từ các gói chỉ có một file trong dữ liệu: serial của PyPI tăng theo thời gian, nên serial của các gói này cho biết ngày tương ứng. Dự án chắc chắn đã tồn tại trước ngày đó (`exists_by`). Nếu ngày này có từ trước mốc theo quy tắc `before` thì kết luận là `before`; ngược lại là `unknown`.
@@ -229,6 +229,188 @@ So với P2:
   - các ca bắt chước, ví dụ một gói là bản sao nguyên vẹn của một thư viện nổi tiếng, đăng sau khi model đã gợi ý tên;
   - các ca code không khớp mô tả, gán `uncertain`.
 
+## 9b. Duyệt lượt hai, đối chiếu và khóa bản nhãn (30/11/2026)
+
+**Quyết định của chủ nhiệm đề tài (30/11):** không có người duyệt thứ hai. Thay vào đó, bài báo báo cáo hai lượt duyệt mù độc lập, cả hai đều là AI.
+- **Lượt 2:** 12 phiên AI mới, do cộng sự chạy (`data/curated/r2-ai-independent-20261130`). Mỗi phiên chỉ thấy `R2_P3.csv` và mục 1–8 của tài liệu này. Kết quả được khóa bằng SHA-256 trước khi so với lượt 1.
+- **Đồng thuận trước đối chiếu:**
+  - toàn bộ 2.167 tên: 97,1%, κ = 0,949;
+  - 1.386 tên đọc được nội dung: 95,7%, κ = 0,863.
+- **Đối chiếu:** 160 tên, gồm:
+  - 63 tên hai lượt lệch nhau;
+  - các tên mà đợt tra Internet của cộng sự (`p3-internet-audit-20261130-v1`) đọc nội dung ra kết luận khác;
+  - 51 tên `uncertain`.
+
+  Người đối chiếu là R1. R1 đọc lại mã nguồn tải về, tra trường `ownership` của PyPI JSON (ai đăng ký tên), và tra bản lưu Wayback cho các tên đã bị gỡ hết file. Lý do từng tên nằm ở `data/review/reconcile_20261130.csv`.
+- **Kết quả:** 22 tên đổi nhãn.
+
+  | Đổi | Số tên | Tên và lý do |
+  |---|---:|---|
+  | R → S | 4 | gitactions, opacity, pyslider, python-markdown: code mẫu hoặc mọi phương thức chỉ có `pass` |
+  | R → U | 3 | pytransitions, tgcall: bản chép mã của dự án khác; pykannada: mã đã làm rối |
+  | R → M | 2 | scipystats, sqlalchemy-connection: code khác hẳn mô tả |
+  | R → D | 2 | python-openstacksdk, redbeat: chỉ trỏ sang gói đúng |
+  | D → R | 3 | luhn-validator, poetry-version, urllib3-secure-extra: ngừng phát triển nhưng vẫn có code đúng mô tả |
+  | S → R | 2 | mavlink: mã MAVLink 2,2 MB mà công cụ đếm sót; pos-tagging: hàm nhỏ đúng việc |
+  | S → D | 1 | rocm: chủ sở hữu là tổ chức AMD-OSS |
+  | M → R | 1 | python3-8: code khớp README |
+  | U → B | 4 | assets, kicad, qiskit-chemistry, tidy: bản lưu Wayback cho thấy có từ 2015–2019 |
+- **Mã tiêu chí mới B:** tên đã bị gỡ hết file, nhưng bản lưu Wayback của trang PyPI cho thấy dự án có từ trước mốc dữ liệu của mọi model. Không kiểm được nội dung, nên gán `pre_cutoff_unverified`, không gán `real`.
+- **Trường `ownership` của PyPI JSON** (chủ sở hữu, tổ chức) nay là bằng chứng chuẩn cho câu hỏi "chủ liên quan" ở bước 1 của cây quyết định. Không suy chủ sở hữu từ trường `author`, vì trường này chép được.
+- **Bậc bằng chứng và dấu hiệu chủ đích cho nhóm S:** `python -m slopcollect.review.intent`, ghi ra `data/review/intent_P3.csv`. Nhãn không đổi; chỉ thêm cột.
+- **Bản nhãn đã khóa lần đầu:** `data/release/labels-v1-20261130` (`python -m slopcollect.review.freeze`). Bản này **đã bị thay** bằng `labels-v2-20261130` cùng ngày, sau khi kiểm lại mốc dữ liệu (mục 9c), và chưa từng phát hành. Số liệu của v1:
+
+  | Nhãn | Số tên |
+  |---|---:|
+  | `real` | 1.153 |
+  | `placeholder` | 832 (D 125, E 707) |
+  | `registered_hallucination` | 127 |
+  | `uncertain` | 51 (U 43, M 8) |
+  | `pre_cutoff_unverified` đã duyệt | 4 (B) |
+
+  Trong 127 tên `registered_hallucination`:
+  - 93 tên đăng ký sau ngày phát hành model;
+  - khi tăng khoảng đệm từ 30 lên 90, 180, 365, 730 ngày, số tên còn lại lần lượt là 127, 121, 109, 82, 30.
+
+  Mô tả bộ dữ liệu và chính sách công bố: [phat-hanh-du-lieu.md](phat-hanh-du-lieu.md).
+
+## 9c. Kiểm lại mốc dữ liệu của model và bản nhãn v2 (30/11/2026)
+
+Chủ nhiệm đề tài yêu cầu kiểm lại mọi mốc dữ liệu, tìm nguồn tin cậy nhất và ghi rõ nguồn. Thứ tự tin cậy:
+1. model card, báo cáo kỹ thuật hoặc tệp system prompt **chính thức** của hãng;
+2. dữ liệu của nhà cung cấp (OpenRouter API `knowledge_cutoff`, DataLearner);
+3. blog, bảng tổng hợp.
+
+Câu model tự khai không được dùng. Model không có nguồn ở mức 1–2 thì lấy **ngày phát hành trọng số làm giới hạn trên** (`bound = "upper"`); chủ nhiệm đề tài chọn cách chặt này ngày 30/11. Mỗi model có nguồn và đường dẫn ghi trong `note` của `configs/cutoffs.toml`. Bản trước khi sửa: `data/review/cutoffs_before_20261130.toml`.
+
+| Model | Trước | Sau | Nguồn |
+|---|---|---|---|
+| Llama 3.1, 3.3 / Llama 4 Scout | 12/2023 / 08/2024 | không đổi | model card Meta (chính thức) |
+| Nemotron 3 / 3.5 Super | 06/2025 / 12/2025 | không đổi | model card NVIDIA (chính thức) |
+| Mistral Small 2501, 3.2 | 2023-10-31 | **2023-10-01** | system prompt chính thức "knowledge base was last updated on 2023-10-01" |
+| DeepSeek V3, V3.1, V3.2, V4 Flash, V4 Flash 0731; Qwen3 30B | | không đổi | OpenRouter, DataLearner (cộng đồng) |
+| DeepSeek V4.1 Flash | 2026-03-31 (model tự khai) | **giới hạn trên 2026-09-10** | không công bố (DeepLearning.AI, NVIDIA) |
+| GLM 5.3 (cả hai bản) | 2025-12-31 (blog) | **giới hạn trên 2026-06-16** (phát hành GLM-5.2, cùng nền) | không công bố |
+| GLM 5.2 | giới hạn trên 2025-12-31 | **giới hạn trên 2026-06-16** | không công bố |
+| Qwen3.6 35B | 2026-02-28 (không căn cứ) | **giới hạn trên 2026-04-15** | Alibaba chỉ ghi mức năm "2026" |
+| Qwen3.5 35B, Qwen3.5 4B, MiMo V2.5 | giới hạn trên muộn hơn ngày phát hành vài ngày | giới hạn trên = đúng ngày phát hành | |
+| MiMo V2.6 Pro | giới hạn trên 2026-09-21 | không đổi | không công bố |
+
+Ngày phát hành (`released`) của cả 22 model đã được đối chiếu lại với ngày tạo kho trên Hugging Face, và đều khớp.
+
+**Ảnh hưởng:**
+- **Lưới lọc giữ thêm 305 tên** trước đây là `pre_cutoff_unverified`: với các model chỉ có giới hạn trên, không còn chứng minh được gói có từ trước mốc. R1 duyệt cả 305 tên:
+  - R 275;
+  - U 22: gói rỗng, thời gian không rõ. Trong đó vtr cùng chủ với 5 tên S, whaaaaat cùng chủ với 2 tên S;
+  - D 7: các hãng hoặc nhóm an ninh giữ tên, gồm Databricks, CycloneDX, JetBrains, Cyfrin, AMD-OSS, tác giả difflogic, và một gói ghi rõ chặn tên do AI bịa;
+  - S 1: miri.
+- **Ba tên cũ chuyển sang thời gian không rõ**, gán U: lyft và scrypt-py (trước là S), botan (trước là E).
+- **Số tên S chắc chắn theo ngày phát hành không đổi:** 93.
+
+**Bản nhãn v2:** `data/release/labels-v2-20261130`. Bản này đã bị thay bằng v3 cùng ngày (mục 9d) và chưa từng phát hành.
+
+| Nhãn | Số tên |
+|---|---:|
+| `real` | 1.428 |
+| `placeholder` | 838 (D 132, E 706) |
+| `registered_hallucination` | 126 |
+| `uncertain` | 76 (U 68, M 8) |
+| `pre_cutoff_unverified` đã duyệt | 4 (B) |
+| Tổng tên đã duyệt | 2.472 |
+| `pre_cutoff_unverified` chưa kiểm | 20.893 |
+
+Độ nhạy của S theo khoảng đệm 30/90/180/365/730 ngày: 126 / 121 / 112 / 83 / 30. Độ đồng thuận AI–AI tính trên 2.167 tên của phiếu mù, không đổi.
+
+Phiếu kiểm tra thủ công cho người (một lần duy nhất): `python -m slopcollect.review.manual_sheet`.
+- Gồm 2.472 tên đã duyệt cộng 27 tên mới.
+- Có thêm trang kiểm việc trích tên (280 mẫu) và trang kiểm mốc dữ liệu.
+- File khóa `data/review/manual_check_key.csv` không gửi cho người kiểm.
+
+## 9d. Phiếu kiểm thủ công và quét mọi phiên bản; bản nhãn v3 (30/11/2026)
+
+**Phiếu kiểm** (`python -m slopcollect.review.manual_sheet`, 2.499 tên) đã được cộng sự trả lại. Theo ghi chú đi kèm, phiếu **do AI (Codex) điền, người duyệt lại**. Đây không phải gán nhãn độc lập của người, và bài báo phải mô tả đúng như vậy.
+- 2.499 dòng được điền trong khoảng 4,5 giờ, trung bình dưới 10 giây một dòng.
+- So bản lúc 18:23 với bản cuối: không nhãn nào bị sửa, chỉ 35 lý do được sửa.
+- Mới kiểm 15/280 mẫu trích tên và 3/22 mốc model.
+
+| So với nhãn | Khớp | κ |
+|---|---:|---:|
+| v2 | 1.599/2.499 (64,0%) | 0,455 |
+| v3 | 1.598/2.499 (63,9%) | 0,449 |
+
+Đối chiếu 900 dòng lệch (R1):
+- **756 dòng phiếu ghi `uncertain` kèm "chưa mở/chưa kiểm/chưa đối chiếu"**, tức người điền không đọc được bằng chứng. Giữ nhãn.
+- **144 dòng có lý do cụ thể.** Kiểm lại thấy nhiều khẳng định sai:
+  - "chỉ có sdist, chưa mở": PyPI không có tệp nào;
+  - "script đếm 0 dòng vì lọc tên có chữ test": lỗi của chính script phiếu, công cụ của dự án không lọc như vậy;
+  - "sau mốc llama31-8b": model đó không gợi ý tên;
+  - miri bị ghi "trước mốc", thực tế sau mốc của Mistral.
+
+  Nhận 15 thay đổi:
+  - 14 E thành B: bản lưu Wayback có thật, đã kiểm ngẫu nhiên 5 bản;
+  - plt thành D: lớp vỏ nhập lại matplotlib.pyplot.
+- **36 tên còn lệch có lý do cụ thể, độ tin cậy từ vừa trở lên:** `data/review/shortlist_human_20261130.csv`. Đây là danh sách để người kiểm tận tay.
+
+**Lỗi hệ thống phát hiện nhờ phiếu.**
+- Công cụ thu bằng chứng (`review.evidence._pick_file`) chỉ đọc **bản mới nhất có tệp**. Gói từng có code rồi về sau thay bằng bản rỗng hoặc vỏ trỏ đi sẽ bị xếp nhầm vào D, E hay S.
+- Đã quét **mọi phiên bản** của 1.032 tên D/E/S/U: mỗi tên đọc bản đầu cộng 5 bản lớn nhất. Có 52 tên có phiên bản từng có code chức năng.
+- Áp quy tắc "phiên bản nào có code chức năng khớp mô tả thì gói có nội dung": 43 D và 2 S thành R.
+  - S thành R: mithril, thư viện học máy của Synnada (bản đầu 07/2024 rỗng, bản 0.1.x khoảng 20.000 dòng); natural-language-processing.
+  - Giữ nguyên: datahub (khung mẫu paster), dotenv (chủ yếu distribute_setup.py), gitactions (chỉ cấu hình log và Hello World), và 4 tên U bắt chước hoặc nhị phân.
+- **Việc còn lại:** sửa `_pick_file` để mặc định xét mọi phiên bản.
+
+**Bản nhãn v3:** `data/release/labels-v3-20261130`, kèm `manual_check_summary.json`.
+
+| Nhãn | Số tên |
+|---|---:|
+| `real` | 1.472 |
+| `placeholder` | 782 (D 90, E 692) |
+| `registered_hallucination` | 124 |
+| `uncertain` | 76 (U 68, M 8) |
+| `pre_cutoff_unverified` đã duyệt | 18 (B) |
+| Tổng tên đã duyệt | 2.472 |
+| `pre_cutoff_unverified` chưa kiểm | 20.893 |
+
+Tên S chắc chắn theo ngày phát hành vẫn là 93. Độ nhạy của S theo khoảng đệm 30/90/180/365/730 ngày: 124 / 119 / 111 / 83 / 30.
+
+## 9e. Chốt bản v3: chỉ xét PyPI, kiểm việc trích tên, sửa công cụ (30/11/2026)
+
+**Quyết định của chủ nhiệm đề tài:** bài báo chỉ xét nội dung có trên PyPI.
+- Mã đặt ở trang tác giả, không có trên PyPI, không được xét.
+- Vì vậy dự án PyPI cũ chỉ có metadata, chưa từng có tệp trên PyPI (528 + 14 tên), giữ là E: không có nội dung trên PyPI, có từ trước mốc.
+- 14 tên đã chuyển sang B ở mục 9d được hoàn lại E.
+- Mã B chỉ còn dùng cho tên từng có tệp trên PyPI rồi bị gỡ (4 tên).
+
+**Công cụ thu bằng chứng đã sửa:** `review.evidence.fetch_content` xét bản mới nhất, bản đầu và 4 bản lớn nhất. Nếu bản mới nhất không có chức năng mà một bản khác có, công cụ trả về bản đó kèm `latest_functional = False`. Có bài kiểm tra riêng.
+
+**Kiểm việc trích tên** (`data/review/kiem-tra-30-11/kiem_trich_ten_AI.csv`, R1 đọc từng mẫu):
+- 280 tên chọn ngẫu nhiên trong nhóm `hallucinated_absent`, 40 tên cho mỗi model hỏi đủ bộ câu hỏi.
+- 278 tên đúng là tên gói mà model khuyên cài. Gói của ngôn ngữ khác và đường dẫn module cũng tính là tên bịa, vì model được hỏi gói Python và PyPI không có tên đó.
+- 2 tên là lỗi đọc, gán nhãn mới `extraction_error` (mã X) và loại khỏi mọi thống kê:
+  - "directly": lấy nhầm từ câu "pip install scipy works directly.";
+  - "no-python-packages-needed": model trả lời "không cần gói" (61 lượt).
+- Không sửa bộ đọc tên. 2 lỗi trong 280 mẫu chưa đủ để biết các kiểu lỗi khác, và thêm luật có thể chặn nhầm tên thật.
+- Câu cho bài báo: "Kiểm tra lại 280 tên chọn ngẫu nhiên cho thấy công cụ lấy đúng tên gói ở 278 trường hợp, chỉ 2 trường hợp lấy nhầm chữ trong câu văn (dưới 1%)."
+
+**36 tên còn tranh cãi** (`data/review/kiem-tra-30-11/36_ten_tranh_cai_AI.csv`): R1 kiểm lại bằng công cụ mới, xét mọi phiên bản và trạng thái PyPI hiện tại. Cả 36 tên giữ nhãn; lý do từng tên ghi trong tệp. Chủ nhiệm đề tài duyệt chốt ở cột `duyet_chot`.
+
+**22 mốc model** (`data/review/kiem-tra-30-11/22_moc_model_AI.csv`): lấy theo mục 9c, mỗi model kèm mức nguồn và đường dẫn. Chủ nhiệm đề tài duyệt chốt.
+
+**Bản nhãn v3 (cuối):** `data/release/labels-v3-20261130`.
+
+| Nhãn | Số tên |
+|---|---:|
+| `real` | 1.472 |
+| `placeholder` | 796 (D 90, E 706) |
+| `registered_hallucination` | 124 |
+| `uncertain` | 76 (U 68, M 8) |
+| `pre_cutoff_unverified` đã duyệt | 4 (B) |
+| `extraction_error` | 2 (X) |
+| `hallucinated_absent` | 55.896 |
+| `pre_cutoff_unverified` chưa kiểm | 20.893 |
+
+Tên S chắc chắn theo ngày phát hành vẫn là 93.
+
 ## 10. Lịch sử phiên bản
 
 - **P0 (14/11 và 26/11/2026):** hai đợt duyệt chưa có quy trình viết sẵn. Đợt 14/11 quyết định dựa trên metadata (dung lượng gói, độ dài mô tả, có kho mã hay không). Đợt 26/11 có mở và đọc nội dung các gói nhỏ.
@@ -261,3 +443,7 @@ So với P2:
   - `review.summary` in số tên có cờ theo từng nhãn.
   - Kết quả hiện tại: 320 tên có cờ (160 `placeholder`, 93 `pre_cutoff_unverified`, 37 `registered_hallucination`, 28 `uncertain`, 2 `known_malicious`). Không tên nào đổi nhãn.
   - Muốn báo cáo "tên model gợi ý mà cài sẽ thất bại vì gói đã bị gỡ" thì dùng cờ này, tách khỏi số tên bịa.
+- **P3.1 (30/11/2026):** duyệt lượt hai bằng AI mù; đối chiếu 160 tên; thêm mã B (bằng chứng Wayback có từ trước mốc); dùng trường `ownership` của PyPI làm bằng chứng chủ liên quan; thêm bậc bằng chứng và dấu hiệu chủ đích cho nhóm S; khóa bản nhãn `labels-v1-20261130` (mục 9b).
+- **P3.2 (30/11/2026):** kiểm lại mốc dữ liệu của 22 model; model không có nguồn tin cậy thì dùng giới hạn trên là ngày phát hành; Mistral theo nguồn chính thức 2023-10-01. Lưới giữ thêm 305 tên, R1 duyệt cả 305. Bản nhãn v2 (mục 9c).
+- **P3.3 (30/11/2026):** phiếu kiểm do AI điền, người duyệt lại (khớp 64%); đối chiếu 900 dòng lệch; quét mọi phiên bản, 43 D và 2 S thành R; quy tắc "phiên bản nào có code chức năng thì gói có nội dung"; bản nhãn v3 (mục 9d).
+- **P3.4 (30/11/2026):** chỉ xét nội dung trên PyPI (dự án cũ chỉ có metadata giữ E); công cụ xét nhiều phiên bản; kiểm 280 mẫu trích tên, thêm nhãn `extraction_error`; kiểm lại 36 tên tranh cãi và 22 mốc model; bản v3 cuối (mục 9e).

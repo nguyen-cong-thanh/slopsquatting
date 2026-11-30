@@ -103,7 +103,13 @@ def metadata_frame(conn: sqlite3.Connection, names: list[str], now: datetime) ->
     return df.dropna(subset=["age_days"]).set_index("norm_name")
 
 
-def load(db: str, *, seed: str = "split-v1", test_share: float = 0.25) -> Dataset:
+# Mẫu đối chứng (lớp 0 "tên thật") của bộ phát hiện. Từ 26/11/2026 nhãn real chỉ còn các tên đã duyệt nội dung; các tên
+# có từ trước mốc dữ liệu nhưng chưa kiểm nội dung mang nhãn pre_cutoff_unverified. Bộ phát hiện mặc định vẫn coi nhóm này là
+# tên thật (như trước khi đổi tên nhãn) và ghi rõ trong kết quả; --negatives real chạy bản độ nhạy chỉ với tên đã duyệt.
+DEFAULT_NEGATIVES = ("real", "pre_cutoff_unverified")
+
+
+def load(db: str, *, seed: str = "split-v1", test_share: float = 0.25, negatives: tuple[str, ...] = DEFAULT_NEGATIVES) -> Dataset:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=120)
     sid = conn.execute("SELECT snapshot_id FROM pypi_snapshots ORDER BY fetched_at DESC LIMIT 1").fetchone()[0]
     now = datetime.strptime(sid.split("-")[1], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
@@ -122,6 +128,8 @@ def load(db: str, *, seed: str = "split-v1", test_share: float = 0.25) -> Datase
     by_name = ment.pivot_table(index="norm_name", columns="model_key", values="n_prompts", fill_value=0)
     by_name.columns = [f"n_{SHORT[c]}" for c in by_name.columns]
     names = by_name.join(labels.set_index("norm_name")).join(status.set_index("norm_name"))
+    names["label_orig"] = names["label"]
+    names.loc[names["label"].isin(negatives), "label"] = "real"
     names = names[names["label"].isin(["real", *HALLUCINATED, "placeholder"])].copy()
     names["y"] = names["label"].isin(HALLUCINATED).astype(int)
     for m in MODELS:  # model chưa có dữ liệu vẫn có cột

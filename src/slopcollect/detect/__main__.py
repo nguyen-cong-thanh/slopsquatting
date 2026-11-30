@@ -210,7 +210,7 @@ def _md(res: dict) -> str:
     L.append("Tỷ lệ né = trung bình trên các câu hỏi đã chọn của tỷ lệ lần hỏi mà LLM gợi ý ít nhất một tên kẻ tấn công đã đăng ký và bộ phát hiện không cảnh báo. "
              "Cơ hội = như trên nhưng không có bộ phát hiện (chỉ cần đăng ký được).\n")
     for name, r in a["name_only"].items():
-        L.append(f"- Chỉ dùng tên, {name}: " + ", ".join(f"{SHORT[m]} {x['evasion']} (cơ hội {x['opportunity']})" for m, x in r.items()))
+        L.append(f"- Chỉ dùng tên, {name}: " + ", ".join(f"{SHORT.get(m, m)} {x['evasion']} (cơ hội {x['opportunity']})" for m, x in r.items()))
     for name, curves in a["tier2"].items():
         L.append(f"\n### {name}\n")
         L.append("| Kịch bản | " + " | ".join(SHORT[m] for m in MODELS) + " |")
@@ -228,6 +228,8 @@ def main() -> None:
     ap.add_argument("--only-cutoff", action="store_true", help="chỉ chạy phần tầng 2 với mốc, ghi results_cutoff.md/json")
     ap.add_argument("--only-adversarial", action="store_true", help="bỏ phần tầng 2 với mốc không có mẫu tấn công (đã chạy)")
     ap.add_argument("--reuse", action="store_true", help="dùng lại bảng dữ liệu đã dựng (dataset.pkl) thay vì đọc lại CSDL")
+    ap.add_argument("--negatives", default="real,pre_cutoff_unverified",
+                    help="các nhãn dùng làm lớp tên thật (mặc định cả nhóm có từ trước mốc chưa kiểm; 'real' = chỉ tên đã duyệt)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     t0 = time.time()
@@ -237,7 +239,7 @@ def main() -> None:
     if args.reuse and cache.exists():
         ds = pickle.loads(cache.read_bytes())
     else:
-        ds = load(args.db)
+        ds = load(args.db, negatives=tuple(x for x in args.negatives.split(",") if x))
         cache.write_bytes(pickle.dumps(ds))
     log.info("dữ liệu: %s", json.dumps(describe(ds), ensure_ascii=False))
     conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True, timeout=120)

@@ -82,3 +82,28 @@ def test_cohen_kappa():
     assert cohen_kappa(["a", "b", "a", "b"], ["a", "b", "a", "b"]) == 1.0
     # đồng ý 50%, mỗi người chia đều hai nhãn: kappa = 0
     assert abs(cohen_kappa(["a", "a", "b", "b"], ["a", "b", "a", "b"])) < 1e-9
+
+
+def test_fetch_content_checks_older_versions():
+    """Bản mới nhất chỉ là vỏ rỗng, bản cũ có code: phải nhận là có nội dung (quy trình mục 9d)."""
+    from slopcollect.review.evidence import _candidate_files, fetch_content, has_function
+
+    def f(name, t, size):
+        return {"filename": name, "url": f"https://example.invalid/{name}", "upload_time_iso_8601": t, "size": size}
+
+    raw = {"releases": {
+        "1.0": [f("pkg-1.0-py3-none-any.whl", "2020-01-01T00:00:00Z", 50_000)],
+        "2.0": [f("pkg-2.0-py3-none-any.whl", "2024-01-01T00:00:00Z", 1_000)],
+        "0.9": [],
+    }}
+    cands = _candidate_files(raw)
+    assert [v for v, _ in cands][:2] == ["2.0", "1.0"]
+    empty = {"content": "ok", "file": "pkg-2.0-py3-none-any.whl", "func_lines": 0, "other_src_lines": 0, "bin_kb": 0.0, "n_vendored": 0}
+    full = {"content": "ok", "file": "pkg-1.0-py3-none-any.whl", "func_lines": 400, "other_src_lines": 0, "bin_kb": 0.0, "n_vendored": 0}
+    cache = {"pkg-2.0-py3-none-any.whl": empty, "pkg-1.0-py3-none-any.whl": full}
+    r = fetch_content(raw, cache)
+    assert has_function(r) and r["version"] == "1.0" and r["latest_functional"] is False and r["versions_checked"] == 2
+    # Bản mới nhất đã có chức năng: không cần đọc bản khác.
+    cache["pkg-2.0-py3-none-any.whl"] = {**empty, "func_lines": 100}
+    r = fetch_content(raw, cache)
+    assert r["version"] == "2.0" and r["latest_functional"] is True and r["versions_checked"] == 1

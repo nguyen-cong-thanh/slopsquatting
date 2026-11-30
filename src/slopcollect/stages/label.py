@@ -10,6 +10,8 @@ Nhãn:
   known_malicious           có trong danh sách gói độc hại đã biết
   stdlib                    tên module thư viện chuẩn (json, os...): không phải tên bịa, PyPI cấm đăng ký
   unlabeled                 có trên PyPI nhưng chưa có metadata để quyết định
+  extraction_error          không phải tên gói: bộ đọc lấy nhầm chữ trong câu trả lời (phát hiện khi kiểm 280 mẫu, 30/11/2026);
+                            chỉ đến từ overrides, loại khỏi mọi thống kê tên bịa
   uncertain                 duyệt tay không kết luận được (quy trình P2, docs/du-lieu/quy-trinh-gan-nhan-thu-cong.md);
                             chỉ đến từ overrides, bị loại khỏi phân tích chính
 
@@ -68,7 +70,7 @@ DEFAULT_PLACEHOLDER_PATTERNS = [
 # luật placeholder chỉ xét tóm tắt và mô tả ngắn (bản v1 sai khoảng 95% trên mẫu duyệt tay).
 LABELER_VERSION = "rules-v3"
 
-LABELS = {"real", "pre_cutoff_unverified", "hallucinated_absent", "registered_hallucination", "placeholder", "known_malicious", "unlabeled", "stdlib", "uncertain"}
+LABELS = {"real", "pre_cutoff_unverified", "hallucinated_absent", "registered_hallucination", "placeholder", "known_malicious", "unlabeled", "stdlib", "uncertain", "extraction_error"}
 
 Verdict = tuple[str, bool, dict[str, Any]]
 
