@@ -251,3 +251,13 @@ So với P2:
   9. Tên lọt lưới đổi nhãn từ `real` thành `pre_cutoff_unverified`, vì không được kiểm nội dung. Nhãn `real` chỉ còn dành cho tên đã duyệt.
   10. Người duyệt thứ hai đọc kép toàn bộ các tên đã duyệt, không lấy mẫu.
 - **P3-404 (28/11/2026):** Bổ sung quy ước thống kê ảo giác theo HTTP 404 của PyPI JSON API theo quyết định nghiên cứu; giữ nhãn P3 và trạng thái độc hại riêng để có thể đối chiếu. Không sử dụng GitHub để tính chỉ số này.
+- **Thay quy ước P3-404 bằng cờ riêng (30/11/2026, quyết định của chủ nhiệm đề tài):** không đổi nhãn theo HTTP 404. Lý do:
+  - PyPI chỉ trả JSON khi project còn ít nhất một bản phát hành. Nếu tên vẫn nằm trong danh sách PyPI mà JSON trả 404, nghĩa là project **đã được đăng ký và vẫn giữ tên**, chỉ là đã gỡ hết bản phát hành. Điều này không có nghĩa là model bịa ra tên.
+  - Trong đợt tra Internet ngày 30/11, 224/229 tên bị quy ước 404 đổi sang `hallucinated_absent` vẫn còn trong danh sách PyPI. 159 tên trong số đó có từ trước mốc dữ liệu của mọi model đã gợi ý.
+
+  Cách làm:
+  - Thêm view `v_releases_removed` (tên có trong bản chụp mới nhất, `pypi_json` trả 404 lúc thu metadata).
+  - Thêm cột `releases_removed` và `releases_removed_observed_at` trong `dataset_names`.
+  - `review.summary` in số tên có cờ theo từng nhãn.
+  - Kết quả hiện tại: 320 tên có cờ (160 `placeholder`, 93 `pre_cutoff_unverified`, 37 `registered_hallucination`, 28 `uncertain`, 2 `known_malicious`). Không tên nào đổi nhãn.
+  - Muốn báo cáo "tên model gợi ý mà cài sẽ thất bại vì gói đã bị gỡ" thì dùng cờ này, tách khỏi số tên bịa.

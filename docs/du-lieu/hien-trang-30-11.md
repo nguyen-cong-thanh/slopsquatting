@@ -108,6 +108,11 @@ Chúng tôi đề nghị **không gộp** các tên này vào nhóm tên bịa, 
 - Giữ 404 thành **một cột cờ riêng** ("đã bị gỡ hoặc không còn bản phát hành"), không thay nhãn.
 - 37 tên bị đăng ký rỗng mà API trả 404 trùng với nhóm 37 tên "mất file" cần tách ra (bàn giao, mục 3.2). Tách các tên này thành nhóm con, đừng đổi nhãn sang ảo giác.
 
+**Đã chốt và đã làm (30/11, chủ nhiệm đề tài quyết định):**
+- Cơ sở bổ sung: trong đợt tra Internet ngày 30/11 của cộng sự (`p3-internet-audit-20261130-v1`), quy ước 404 đổi 229 tên sang `hallucinated_absent`. Nhưng **224 tên trong số đó vẫn còn trong danh sách PyPI hôm nay**, tức tên đã có người giữ và không ai đăng ký lại được. 159 tên có từ trước mốc dữ liệu của mọi model đã gợi ý.
+- Nhãn giữ nguyên. Cờ mới là view `v_releases_removed` trong CSDL và cột `releases_removed` trong bảng xuất `dataset_names`. Hiện có 320 tên mang cờ. Chi tiết ở mục 10 của [quy trình](quy-trinh-gan-nhan-thu-cong.md).
+- Đề nghị không dùng `label_now_404` và `label_current` của bản tra Internet làm nhãn chính.
+
 **b) Điều kiện công nhận "tên bịa bị đăng ký"**
 
 Đề xuất báo cáo **ba bậc bằng chứng tách riêng**, thay vì đòi mọi tên đạt bậc cao nhất:

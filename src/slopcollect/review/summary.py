@@ -32,6 +32,8 @@ def main() -> None:
     conn = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
     labels = Counter(r[0] for r in conn.execute("SELECT label FROM labels WHERE labeler_version = ?", (LABELER_VERSION,)))
     pending = conn.execute("SELECT COUNT(*) FROM labels WHERE labeler_version = ? AND needs_review = 1", (LABELER_VERSION,)).fetchone()[0]
+    removed = Counter(r[0] for r in conn.execute(
+        "SELECT l.label FROM v_releases_removed r JOIN labels l ON l.norm_name = r.norm_name AND l.labeler_version = ?", (LABELER_VERSION,)))
     conn.close()
     ov = list(csv.DictReader(open(a.overrides, encoding="utf-8")))
     ev = {r["norm_name"]: r for r in csv.DictReader(open(a.review, encoding="utf-8"))}
@@ -39,6 +41,9 @@ def main() -> None:
 
     print(f"Tổng số tên: {sum(labels.values())}; còn chờ duyệt: {pending}")
     for k, v in labels.most_common():
+        print(f"  {k:26s} {v}")
+    print(f"\nCờ 'đã gỡ hết bản phát hành, tên vẫn bị giữ' (không đổi nhãn): {sum(removed.values())}")
+    for k, v in removed.most_common():
         print(f"  {k:26s} {v}")
     print(f"\nĐã duyệt (overrides): {len(ov)}; theo cách duyệt: {dict(Counter(r.get('review_mode', '') for r in ov))}")
     print("Mã tiêu chí:", dict(Counter(r.get("criterion", "") for r in ov).most_common()))

@@ -214,6 +214,16 @@ LEFT JOIN generations p ON p.gen_id = g.parent_gen_id;
 DROP VIEW IF EXISTS v_latest_snapshot;
 CREATE VIEW v_latest_snapshot AS
 SELECT snapshot_id FROM pypi_snapshots ORDER BY fetched_at DESC, snapshot_id DESC LIMIT 1;
+
+-- Cờ "đã gỡ hết bản phát hành": tên CÓ trong danh sách PyPI (bản chụp mới nhất, tức đã có người đăng ký và vẫn giữ tên)
+-- nhưng API JSON trả 404 lúc thu metadata (PyPI chỉ trả JSON khi còn ít nhất một bản phát hành). Chỉ là cờ, không đổi
+-- nhãn: 404 không chứng minh model bịa tên (quyết định 30/11/2026, docs/du-lieu/hien-trang-30-11.md mục 3.2a).
+DROP VIEW IF EXISTS v_releases_removed;
+CREATE VIEW v_releases_removed AS
+SELECT ps.norm_name, m.fetched_at AS observed_at
+FROM package_status ps
+JOIN metadata_raw m ON m.norm_name = ps.norm_name AND m.source = 'pypi_json' AND m.http_status = 404
+WHERE ps.snapshot_id = (SELECT snapshot_id FROM v_latest_snapshot) AND ps.exists_on_pypi = 1;
 """
 
 # Thứ tự gộp; generations xử lý riêng (ưu tiên bản thành công).
