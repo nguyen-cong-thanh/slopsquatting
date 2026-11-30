@@ -411,6 +411,31 @@ Tên S chắc chắn theo ngày phát hành vẫn là 93. Độ nhạy của S t
 
 Tên S chắc chắn theo ngày phát hành vẫn là 93.
 
+## 9f. Nhãn "rỗng" phải thấy tận mắt; bản v3 chốt (30/11/2026)
+
+**Quyết định của chủ nhiệm đề tài:** nhãn rỗng (S, E) chỉ dùng khi người duyệt đã thấy tận mắt gói không có nội dung trên PyPI.
+- **36 tên S có tệp đã gỡ**, không thấy nội dung: chuyển thành `uncertain` U (lý do `files_removed_content_unseen`).
+- **159 tên E có tệp đã gỡ** (JSON 404), không thấy nội dung, có từ trước mốc: chuyển thành `pre_cutoff_unverified` B.
+- **542 dự án PyPI cũ chỉ có metadata** giữ E, vì nhìn PyPI thấy trực tiếp chúng chưa từng có tệp.
+
+Đọc tay 36 tên tranh cãi: 34 giữ nhãn, 2 đổi (hython M → R, circulus U → D). Chủ nhiệm đề tài đã duyệt ba tệp trong `data/review/kiem-tra-30-11/`: 36 tên, 22 mốc model, 280 mẫu trích tên. Không kiểm thêm mẫu ngẫu nhiên bằng người; điều này ghi là giới hạn.
+
+**Bản v3 chốt:**
+
+| Nhãn | Số tên |
+|---|---:|
+| `hallucinated_absent` | 55.896 |
+| `pre_cutoff_unverified` | 21.056 (20.893 chưa kiểm + 163 B) |
+| `real` | 1.473 |
+| `placeholder` | 638 (D 91, E 547) |
+| `stdlib` | 342 |
+| `uncertain` | 110 (U 103, M 7) |
+| `registered_hallucination` | 88 (68 chắc theo ngày phát hành, 20 suy theo mốc) |
+| `known_malicious` | 80 |
+| `extraction_error` | 2 |
+
+Độ nhạy của S theo khoảng đệm 30/90/180/365/730 ngày: 88 / 84 / 78 / 56 / 19. Thêm 6 tên rỗng quan sát trực tiếp ở lần chụp lại PyPI.
+
 ## 10. Lịch sử phiên bản
 
 - **P0 (14/11 và 26/11/2026):** hai đợt duyệt chưa có quy trình viết sẵn. Đợt 14/11 quyết định dựa trên metadata (dung lượng gói, độ dài mô tả, có kho mã hay không). Đợt 26/11 có mở và đọc nội dung các gói nhỏ.
@@ -447,3 +472,4 @@ Tên S chắc chắn theo ngày phát hành vẫn là 93.
 - **P3.2 (30/11/2026):** kiểm lại mốc dữ liệu của 22 model; model không có nguồn tin cậy thì dùng giới hạn trên là ngày phát hành; Mistral theo nguồn chính thức 2023-10-01. Lưới giữ thêm 305 tên, R1 duyệt cả 305. Bản nhãn v2 (mục 9c).
 - **P3.3 (30/11/2026):** phiếu kiểm do AI điền, người duyệt lại (khớp 64%); đối chiếu 900 dòng lệch; quét mọi phiên bản, 43 D và 2 S thành R; quy tắc "phiên bản nào có code chức năng thì gói có nội dung"; bản nhãn v3 (mục 9d).
 - **P3.4 (30/11/2026):** chỉ xét nội dung trên PyPI (dự án cũ chỉ có metadata giữ E); công cụ xét nhiều phiên bản; kiểm 280 mẫu trích tên, thêm nhãn `extraction_error`; kiểm lại 36 tên tranh cãi và 22 mốc model; bản v3 cuối (mục 9e).
+- **P3.5 (30/11/2026):** nhãn rỗng phải thấy tận mắt (36 S → U, 159 E → B); đọc tay 36 tên tranh cãi; bản v3 chốt (mục 9f).

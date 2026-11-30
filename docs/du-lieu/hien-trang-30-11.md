@@ -30,7 +30,7 @@ Chủ nhiệm đề tài quyết định **không có người duyệt thứ hai
 | | Phiếu kiểm tra thủ công cho người, một lần duy nhất | 2.499 tên + 280 mẫu trích tên + 22 mốc model | `python -m slopcollect.review.manual_sheet` |
 
 **Đề nghị với cộng sự:**
-- Dùng bản `labels-v3-20261130` làm bộ nhãn chính. Các bản `p3-consolidated-v1` và `p3-internet-audit-20261130-v1` giữ làm tham khảo.
+- Dùng bản `labels-v3-20261130` làm bộ nhãn chính (chốt cuối ngày 30/11: nhãn rỗng phải thấy tận mắt, 88 tên bịa bị đăng ký; quy trình mục 9f). Bộ dữ liệu cấp cho nhà nghiên cứu: `data/release/dataset-v3-20261130/` (mô tả bộ dữ liệu, phần C). Các bản `p3-consolidated-v1` và `p3-internet-audit-20261130-v1` giữ làm tham khảo.
 - `label_current` của đợt tra Internet không dùng làm nhãn chính (mục 3.2a).
 
 ## 1. Bộ dữ liệu hiện tại (trạng thái sáng 30/11, trước khi đối chiếu)

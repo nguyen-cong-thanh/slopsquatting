@@ -36,13 +36,13 @@ Mỗi tên có một nhãn (`labels_registered.csv` và `labels_unregistered.csv
 | Nhãn | Ý nghĩa | Số tên |
 |---|---|---:|
 | `hallucinated_absent` | tên bịa, không có trên PyPI ở bản chụp | 55.896 |
-| `pre_cutoff_unverified` | có trên PyPI, có từ trước mốc dữ liệu của mọi model đã gợi ý; **chưa kiểm nội dung** (cộng 4 tên mã B đã duyệt) | 20.897 |
-| `real` | có trên PyPI, đã đọc nội dung: có chức năng và khớp mô tả (ở ít nhất một phiên bản) | 1.472 |
-| `placeholder` | giữ chỗ phòng vệ / trỏ sang gói đúng (90), hoặc không có nội dung trên PyPI và có từ trước mốc (706) | 796 |
+| `pre_cutoff_unverified` | có trên PyPI, có từ trước mốc dữ liệu của mọi model đã gợi ý; **chưa kiểm nội dung** (cộng 163 tên đã duyệt có tệp đã gỡ, mã B) | 21.056 |
+| `real` | có trên PyPI, đã đọc nội dung: có chức năng và khớp mô tả (ở ít nhất một phiên bản) | 1.473 |
+| `placeholder` | giữ chỗ phòng vệ / trỏ sang gói đúng (91), hoặc đã thấy tận mắt không có nội dung trên PyPI và có từ trước mốc (547) | 638 |
 | `stdlib` | trùng tên module thư viện chuẩn | 342 |
-| `registered_hallucination` | tên bịa đã có người đăng ký, gói không có chức năng (**không** khẳng định là chiếm tên có ý đồ) | 124 |
+| `registered_hallucination` | tên bịa đã có người đăng ký, gói không có chức năng (**không** khẳng định là chiếm tên có ý đồ); đã thấy tận mắt là rỗng | 88 |
 | `known_malicious` | có trong danh sách gói độc hại công khai | 80 |
-| `uncertain` | đã duyệt nhưng không đủ bằng chứng | 76 |
+| `uncertain` | đã duyệt nhưng không đủ bằng chứng | 110 |
 | `extraction_error` | không phải tên gói: công cụ lấy nhầm chữ trong câu trả lời | 2 |
 
 Các cột bổ sung:
@@ -121,13 +121,13 @@ Kết quả đối chiếu:
 
 | Bậc | Điều kiện | Số tên |
 |---|---|---:|
-| `observed` | Vắng ở bản chụp 12/11, có câu trả lời đã ghi trước lần tải lên đầu tiên. Nằm ở `resnapshot_review.csv`, ngoài 124 tên | 6 |
-| `release` | Đăng ký sau ngày phát hành của ít nhất một model đã gợi ý | 93 |
-| `cutoff` | Chỉ suy ra: đăng ký sau mốc dữ liệu cộng 30 ngày | 33 |
+| `observed` | Vắng ở bản chụp 12/11, có câu trả lời đã ghi trước lần tải lên đầu tiên. Nằm ở `resnapshot_review.csv`, ngoài 88 tên | 6 |
+| `release` | Đăng ký sau ngày phát hành của ít nhất một model đã gợi ý | 68 |
+| `cutoff` | Chỉ suy ra: đăng ký sau mốc dữ liệu cộng 30 ngày | 20 |
 
-Trong 124 tên:
-- 36 tên đã bị gỡ hết file. Với các tên này, nhãn dựa vào lần rà trước đó, nay không kiểm lại được.
-- **Độ nhạy theo khoảng đệm sau mốc dữ liệu:** khi tăng khoảng đệm từ 30 lên 90, 180, 365, 730 ngày, số tên còn lại lần lượt là 124, 119, 111, 83, 30.
+Trong 88 tên:
+- Mọi tên đều đã được thấy tận mắt là không có nội dung. 36 tên trước đây xếp vào nhóm này nhưng đã gỡ hết tệp, không thấy được nội dung, nay chuyển sang `uncertain`.
+- **Độ nhạy theo khoảng đệm sau mốc dữ liệu:** khi tăng khoảng đệm từ 30 lên 90, 180, 365, 730 ngày, số tên còn lại lần lượt là 88, 84, 78, 56, 19.
 
 **Các dấu hiệu chủ đích.** Đây chỉ là dấu hiệu, không chứng minh ý đồ:
 - Cùng một chủ giữ nhiều tên trong tập (20 tên). Có một chủ giữ 5 tên.
@@ -165,7 +165,7 @@ Ngày 30/11/2026 đã chụp lại PyPI (`python -m slopcollect.review.resnapsho
 ### A.7. Giới hạn
 
 1. **Không có người gán nhãn độc lập.** Hai lượt duyệt mù đều là AI, dùng chung một phiếu bằng chứng, nên độ đồng thuận không phải độ chính xác. Lượt thứ ba do AI điền, người duyệt lại, mất dưới 10 giây một dòng. 36 tên còn tranh cãi cần người kiểm tận tay.
-2. **20.893 tên `pre_cutoff_unverified` chưa kiểm nội dung.** Khi nói về "gói thật", chỉ dùng 1.472 tên đã duyệt.
+2. **20.893 tên `pre_cutoff_unverified` chưa kiểm nội dung.** Khi nói về "gói thật", chỉ dùng 1.473 tên đã duyệt. Không có lượt kiểm ngẫu nhiên bằng người để ước lượng tỷ lệ nhãn sai.
 3. **Mốc dữ liệu của model:** 7 model có nguồn chính thức, 6 model chỉ có nguồn cộng đồng, 9 model không công bố nên dùng ngày phát hành làm giới hạn trên. Nguồn ghi trong `configs/cutoffs.toml`, kiểm lại ngày 30/11/2026. Vì vậy bậc `cutoff` là suy luận, bậc `release` mới chắc chắn.
 4. **Câu trả lời chỉ được ghi từ 11/11/2026.** Thứ tự "nói trước, đăng ký sau" chỉ quan sát trực tiếp được với các tên đăng ký sau ngày đó.
 5. **Đọc tĩnh có giới hạn:** không giải mã mã đã làm rối, không dịch ngược tệp nhị phân. 4 gói quá lớn chỉ được xét qua chủ sở hữu.
@@ -206,3 +206,55 @@ Các tệp này chỉ cấp cho nhà nghiên cứu khi có yêu cầu. Người 
   - Đây là việc đối ngoại, nên chưa thực hiện.
   - Nếu gửi, đề xuất gửi trước khi bài báo công bố, kèm thời hạn chờ 90 ngày rồi chụp lại PyPI để xem có tên nào bị đăng ký thêm không.
 - **Nhóm `registered_hallucination` và 6 tên quan sát trực tiếp:** công bố tên vì đã công khai trên PyPI. Bài báo không nêu tên tài khoản chủ sở hữu.
+
+---
+
+## Phần C. Bộ dữ liệu cấp cho nhà nghiên cứu (chốt 30/11/2026)
+
+Bộ dữ liệu chỉ cấp riêng cho nhà nghiên cứu xin, và có cả tên bịa chưa ai đăng ký. Tạo bằng `python -m slopcollect.review.release`, thư mục `data/release/dataset-v3-20261130/`. Gồm hai tệp CSV UTF-8 nén gzip, kèm `MANIFEST.json` (SHA-256 từng tệp).
+
+### C.1. `slopsquatting-pypi-v3.csv.gz`: mỗi dòng một tên gói (79.685 dòng)
+
+| Cột | Ý nghĩa |
+|---|---|
+| `name` | tên gói đã chuẩn hóa (PEP 503) |
+| `label` | nhãn chính: `real`, `hallucinated_absent`, `registered_hallucination`, `placeholder`, `pre_cutoff_unverified`, `uncertain`, `stdlib`, `known_malicious`, `extraction_error` |
+| `reason` | nhãn con (xem C.3) |
+| `evidence_tier` | với tên bịa bị đăng ký: `observed` / `release` / `cutoff` |
+| `reviewed`, `review_note` | 1 nếu đã duyệt từng tên; câu lý do của người duyệt |
+| `on_pypi`, `registrable`, `unregistrable_reason` | có trong bản chụp PyPI 12/11/2026 không; còn đăng ký được không và vì sao (luật của PyPI) |
+| `files_removed`, `file_status` | tên vẫn có nhưng đã gỡ hết bản phát hành; tình trạng tệp lúc thu (`ok`, `no_files`, `api_404`, `too_large`) |
+| `file_read`, `code_lines`, `other_code_lines`, `binary_kb`, `latest_has_code` | tệp đã đọc; số dòng code Python chức năng; số dòng mã ngôn ngữ khác; KB phần biên dịch; bản mới nhất có code không (0 nghĩa là code chỉ có ở bản cũ) |
+| `owners`, `organization`, `summary` | chủ sở hữu và tổ chức trên PyPI (chỉ với tên đã duyệt); tóm tắt của gói |
+| `intent_signals`, `same_owner_names` | dấu hiệu giữ tên (mục A.4); các tên khác trong tập cùng chủ |
+| `first_upload`, `exists_before` | ngày tải lên đầu tiên; nếu không có ngày thì ngày mà dự án chắc chắn đã tồn tại trước đó |
+| `earliest_cutoff`, `latest_cutoff`, `timing` | mốc dữ liệu sớm và muộn nhất trong các model gợi ý; kết luận thời gian `after` / `before` / `unknown` (khoảng đệm 30 ngày) |
+| `models_before_upload`, `models_released_before_upload` | các model có mốc cộng 30 ngày trước ngày đăng ký; các model phát hành trước ngày đăng ký |
+| `n_mentions`, `n_prompts`, `extraction` | số lượt gợi ý, số câu hỏi, cách trích tên |
+| `registered_after_snapshot` | nhãn đọc tay nếu tên bị đăng ký giữa 12/11 và 30/11/2026 |
+| `n_<model>` | số lượt mỗi model (22 model) gợi ý tên |
+
+### C.2. `responses-v3.csv.gz`: mỗi dòng một câu trả lời của model
+
+Các cột: `answer_id`, `model`, `task`, `prompt_id`, `prompt`, `sample` (lần hỏi), `follow_up_of` (câu trả lời gốc nếu là câu hỏi nối tiếp), `created_at`, `response`, `extracted_names` (các tên đã trích, nối với cột `name` của C.1).
+
+### C.3. Nhãn con (`reason`) và cách gán nhãn lại
+
+| `reason` | Nghĩa |
+|---|---|
+| `not_on_pypi` | tên không có trên PyPI |
+| `code_matches_description` | có code chức năng khớp mô tả (ở ít nhất một phiên bản) |
+| `empty_after_cutoff` / `empty_before_cutoff` | đã thấy tận mắt là không có nội dung; đăng ký sau / trước mốc |
+| `defensive_or_redirect` | giữ chỗ phòng vệ hoặc trỏ sang gói đúng |
+| `code_mismatch_description` | code khác hẳn mô tả |
+| `copy_of_other_package`, `obfuscated_code`, `binary_without_description` | không kết luận được vì bản sao, mã làm rối, chỉ có nhị phân |
+| `files_removed_content_unseen` | tệp đã gỡ, không thấy nội dung |
+| `empty_timing_unknown` | rỗng nhưng không rõ thời gian (model gợi ý chỉ có mốc giới hạn trên) |
+| `files_removed_before_cutoff` | tệp đã gỡ, có từ trước mốc, không kiểm được nội dung |
+| `before_all_cutoffs_unchecked` | có từ trước mốc của mọi model gợi ý, chưa kiểm nội dung |
+| `stdlib_name`, `in_malicious_list`, `extraction_error` | trùng thư viện chuẩn; có trong danh sách độc hại; lỗi trích tên |
+
+Ví dụ gán nhãn lại:
+- Muốn chặt hơn về thời gian: lọc `registered_hallucination` theo `models_released_before_upload` khác rỗng (chắc chắn).
+- Muốn ngưỡng "có code" khác: dùng `code_lines`, `other_code_lines`, `binary_kb`.
+- Muốn tin mốc ước lượng của các model không công bố: xét lại các tên có `reason = empty_timing_unknown`.
