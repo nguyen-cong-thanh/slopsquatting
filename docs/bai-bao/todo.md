@@ -54,5 +54,12 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 
 ## Khác
 
+- [ ] Notebook của Hiếu (`09-slop-features-cnn.ipynb`, đọc ngày 04/12), cần thống nhất trước khi viết mục 6.3–6.5:
+  - Mô hình được chọn là XGBoost trên 38 đặc trưng tên + điểm TF-IDF, không phải CNN; CNN là mô hình yếu nhất (AUC 0,80).
+  - Kết quả trên tập test: AUC 0,912; bắt 36,4% tên bịa ở mức 1% báo nhầm (mốc so sánh trong bài: 0,804 và 19,7%).
+  - Chỉ dùng tên, chưa đụng metadata, tuổi gói hay kẻ tấn công biết chờ, trong khi các chỗ trống trong bài đang chờ những phần đó.
+  - Với 88 tên bịa đã bị đăng ký: bắt 1/88 ở mức 1% báo nhầm, 4/88 ở mức 5%.
+  - Cách chia tập và lớp âm khác Bảng 3: lớp âm có thêm 21 nghìn tên trước mốc chưa duyệt. Muốn thêm một dòng vào Bảng 3 thì phải chạy lại trên cùng cách chia.
+  - Module `slop_features` chỉ có trên Drive, chưa có trong repo.
 - [ ] Phần mô hình của Van Hieu Nguyen (mục 6.3–6.5, một dòng trong Bảng 3, một đường trong Hình 1), khoảng 1,5–2 trang.
 - [x] Commit code và thư mục bài báo: commit f9a3b00 trên main (04/12/2026), chưa push.
