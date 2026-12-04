@@ -55,4 +55,4 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 ## Khác
 
 - [ ] Phần mô hình của Van Hieu Nguyen (mục 6.3–6.5, một dòng trong Bảng 3, một đường trong Hình 1), khoảng 1,5–2 trang.
-- [ ] Commit code và thư mục bài báo (chưa commit: `scripts/overleaf.py`, `tests/test_overleaf_script.py`, `paper/`, `docs/bai-bao/`, các chỉnh sửa trong analysis).
+- [x] Commit code và thư mục bài báo: commit f9a3b00 trên main (04/12/2026), chưa push.
