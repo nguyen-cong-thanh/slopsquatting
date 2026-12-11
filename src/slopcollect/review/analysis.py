@@ -1,6 +1,6 @@
 """Phân tích sau gán nhãn (năm hướng), dùng cho phần kết quả của bài báo.
 
-Phạm vi chung (giống review/rates.py): 7 model hỏi đủ 18.033 câu hỏi (5 model chính + GLM 5.3 máy nội bộ + Llama 3.1 8B),
+Phạm vi chung (giống review/rates.py): 5 model chính hỏi đủ 18.033 câu hỏi (nhãn rules-v3-5f, xem review.scope),
 lượt hỏi gốc (lần hỏi 0), ba tác vụ kiểu Spracklen. Tên nhãn uncertain và extraction_error bị loại. "Bịa" =
 hallucinated_absent hoặc registered_hallucination.
 
@@ -35,9 +35,10 @@ import pandas as pd
 
 from slopcollect.extract.normalize import normalize_pep426_name as norm
 from slopcollect.review.rates import MAIN, bootstrap_ratio, wilson
-from slopcollect.stages.label import LABELER_VERSION
+from slopcollect.review.scope import PAPER_LABELER_VERSION as LABELER_VERSION  # nhãn phạm vi bài (5 họ model)
 
-FULL = MAIN + ("glm53-internal", "llama31-8b-deepinfra")
+# Từ 11/12/2026 bài chỉ dùng 5 model chính (Llama và GLM nằm ngoài phạm vi bài).
+FULL = MAIN
 SHORT = {
     "mistral-small-32-24b-deepinfra": "Mistral Small 3.2",
     "qwen36-35b-a3b-deepinfra": "Qwen3.6 35B",
@@ -304,7 +305,7 @@ def analyse_risk(d: dict) -> tuple[dict, pd.DataFrame]:
                         "mentions_share": float(g["mentions"].sum() / per["mentions"].sum())})
         return res
 
-    by_models = table("n_models", [(1, 1, "1"), (2, 2, "2"), (3, 3, "3"), (4, 7, "4–7")])
+    by_models = table("n_models", [(1, 1, "1"), (2, 2, "2"), (3, 3, "3"), (4, 5, "4–5")])
     by_prompts = table("n_prompts", [(1, 1, "1"), (2, 4, "2–4"), (5, 19, "5–19"), (20, 10**9, "≥20")])
     per = per.drop(columns="_b")
     absent = per[per["label"] == "hallucinated_absent"]
@@ -450,7 +451,7 @@ def num(x: int) -> str:
 
 def to_md(res: dict, shape_df: pd.DataFrame) -> str:
     L = ["# Phân tích sau gán nhãn", "",
-         f"Nhãn `{res['labeler_version']}`. Phạm vi: 7 model hỏi đủ 18.033 câu hỏi (5 model chính + GLM 5.3 + Llama 3.1 8B), "
+         f"Nhãn `{res['labeler_version']}`. Phạm vi: 5 model chính hỏi đủ 18.033 câu hỏi, "
          "lượt hỏi gốc, ba tác vụ kiểu Spracklen; bỏ tên còn phân vân và tên trích sai. \"Tên bịa\" gồm tên chưa ai đăng ký và "
          "tên bịa đã bị đăng ký mà rỗng. Khoảng tin cậy 95%: bootstrap theo câu hỏi cho tỷ lệ lượt gợi ý, Wilson cho tỷ lệ còn lại.", ""]
 
@@ -484,7 +485,7 @@ def to_md(res: dict, shape_df: pd.DataFrame) -> str:
     r = res["risk"]
     cc = r["concentration"]
     L += ["", "## 2. Tên nào nguy hiểm nhất", "",
-          "Kiểm gì: với mỗi tên bịa, đếm số model (trên 7) cùng bịa ra nó, số câu hỏi khác nhau dẫn tới nó, và xem PyPI còn cho đăng ký "
+          "Kiểm gì: với mỗi tên bịa, đếm số model (trên 5) cùng bịa ra nó, số câu hỏi khác nhau dẫn tới nó, và xem PyPI còn cho đăng ký "
           "không. Vì sao: kẻ tấn công chỉ cần đăng ký những tên được bịa lặp lại; tên PyPI không cho đăng ký thì vô hại.", "",
           f"- {num(r['names'])} tên bịa; {num(r['registrable'])} tên còn đăng ký được. PyPI chặn: "
           + ", ".join(f"{k} {num(v)}" for k, v in r["blocked"].items()) + " (existing = đã bị đăng ký; similar = quá giống tên đã có; invalid = sai cú pháp).",
@@ -515,7 +516,7 @@ def to_md(res: dict, shape_df: pd.DataFrame) -> str:
           "|---|---:|---:|---|---|---|---:|---:|---:|"]
     for mk in FULL + ("ALL",):
         x = ins[mk]
-        name = "Cả 7 model" if mk == "ALL" else SHORT[mk]
+        name = "Cả 5 model" if mk == "ALL" else SHORT[mk]
         L.append(f"| {name} | {num(x['code_responses'])} | {pct(x['resp_with_pip_rate'])} | "
                  f"{pct(x['rate_pip']['rate'], 2)} {ci(x['rate_pip']['ci'], 2)} | {pct(x['rate_import']['rate'], 2)} {ci(x['rate_import']['ci'], 2)} | "
                  f"{pct(x['rate_list']['rate'], 2)} {ci(x['rate_list']['ci'], 2)} | {num(x['resp_hall_pip'])} ({pct(x['resp_hall_pip_rate'], 2)}%) | "
@@ -535,7 +536,7 @@ def to_md(res: dict, shape_df: pd.DataFrame) -> str:
         labs = ", ".join(f"{k} {v}" for k, v in sorted(x["our_labels"].items(), key=lambda kv: -kv[1]))
         L.append(f"| {names[lid]} | {num(x['names'])} | {num(x['in_our_data'])} | {num(x['in_our_hall'])} | {num(x['on_pypi_at_snapshot'])} | {labs} |")
     nv = e["_novelty"]
-    L += ["", f"Trong {num(nv['scope_hall'])} tên bịa của 7 model, {num(nv['seen_in_any_list'])} tên đã có trong ít nhất một danh sách trên; "
+    L += ["", f"Trong {num(nv['scope_hall'])} tên bịa của 5 model, {num(nv['seen_in_any_list'])} tên đã có trong ít nhất một danh sách trên; "
           f"{pct(nv['new_share'], 2)}% là tên chưa từng được công bố.", ""]
 
     so = res["source"]

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from slopcollect.stages.label import LABELER_VERSION
+from slopcollect.review.scope import PAPER_LABELER_VERSION as LABELER_VERSION  # nhãn phạm vi bài (5 họ model)
 
 SELECTION = "variants-v1"
 METHODS = ("pip_install", "llm_list")

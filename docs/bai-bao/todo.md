@@ -61,5 +61,19 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
   - Với 88 tên bịa đã bị đăng ký: bắt 1/88 ở mức 1% báo nhầm, 4/88 ở mức 5%.
   - Cách chia tập và lớp âm khác Bảng 3: lớp âm có thêm 21 nghìn tên trước mốc chưa duyệt. Muốn thêm một dòng vào Bảng 3 thì phải chạy lại trên cùng cách chia.
   - Module `slop_features` chỉ có trên Drive, chưa có trong repo.
-- [ ] Phần mô hình của Van Hieu Nguyen (mục 6.3–6.5, một dòng trong Bảng 3, một đường trong Hình 1), khoảng 1,5–2 trang.
+- [ ] Bản notebook 09 sửa ngày 08/12 (đọc 10/12): phần mô hình chạy lại cho kết quả như cũ, có thêm thử nghiệm 2 lớp (lớp 1: gói ra đời sau mốc của model đã gợi ý; lớp 2: điểm tên XGB).
+  - Lớp 1 (sau mốc > 30 ngày) bắt 87/88 tên bịa đã bị đăng ký, nhưng số này vòng tròn vì nhãn được gán một phần bằng "sau mốc". Nó báo nhầm 898/1.473 gói thật (61%).
+  - Con số báo nhầm khoảng 4% khi gộp thêm `pre_cutoff_unverified` cũng vòng tròn: nhóm này được định nghĩa là "đăng ký trước mốc", nên 0/21.056 là đương nhiên. Không đưa con số này vào bài.
+  - Ghép lớp 1 với lớp 2 không thêm được gì: ở mức 5% thì bắt 4/88 và báo nhầm 15/294 gói thật; ở mức 30% thì bắt 21/88 (24%) và báo nhầm 64/294 (22%), ngang đoán mò. Điểm tên không phân biệt được tên bịa đã bị đăng ký với gói thật.
+  - Bảng mốc model trong cell 21 là bản cũ, lệch với `configs/cutoffs.toml` v3: DeepSeek V4.1 Flash 31/03/2026 (v3: 10/09/2026), GLM 5.2/5.3 31/12/2025 (v3: 16/06/2026), Qwen3.6 28/02/2026 (v3: 15/04/2026), Mistral 31/10/2023 (v3: 01/10/2023), lệch nhỏ ở Qwen3.5 và MiMo V2.5. Phải chạy lại với mốc v3.
+- [x] Phần mô hình (mục 6.3–6.5, Bảng 3, Hình 1): Claude tự làm trên Colab ngày 11–12/12, thay cho phần của Van Hieu Nguyen. Bộ phát hiện đề xuất là luật nguồn gốc theo thời gian (Δ phát hành > 0 hoặc Δ mốc > 30 ngày) cùng danh sách theo dõi; tầng chỉ tên thêm log-xác suất StarCoder2-3B (AUC 0,866). Kết quả ở `data/exports/detector-5f-20261212/colab/`.
+
+## Cập nhật 11–12/12: bỏ hẳn Llama và GLM
+
+- Bài chỉ còn 5 họ model (Mistral, Qwen, Nemotron, DeepSeek, MiMo) và các bản cũ của chúng; không nhắc Llama, GLM ở bất cứ đâu.
+- Nhãn trong phạm vi bài: `rules-v3-5f` (`src/slopcollect/review/scope.py`), tính lại phép thử thời gian chỉ với model trong phạm vi: 32 tên bịa đã bị đăng ký, 28 gói chiếm tên thật trong bộ dữ liệu phát hiện.
+- Mọi số trong `main.tex` và `main-vi.tex` đã tính lại (`src/slopcollect/review/paper5f.py`, `data/exports/*-5f-20261212`). Các mục A, B, C, E ở trên còn nhắc 74/88 gói, Llama 0,77, GLM, "3 model nguồn" là số cũ: đọc lại theo số mới, phần lớn đã tự hết hiệu lực.
+- [ ] Dịch hai bản qua Overleaf và kiểm giới hạn 10 trang (cookie Overleaf hết hạn ngày 12/12, cần lấy lại).
+- [ ] Tên bài còn "Detection Baseline": tác giả quyết định có đổi thành "...and a Time-Aware Detector" không.
+- [ ] Hạn chế cần nhớ khi trả lời phản biện: 25/28 gói thật có phần vòng lặp (nhãn dùng cùng bằng chứng thời gian); ước lượng danh sách theo dõi lạc quan (hai bên chung bộ câu hỏi); dương tính giả của Mistral 4,3% do mốc chính thức có vẻ cũ.
 - [x] Commit code và thư mục bài báo: commit f9a3b00 trên main (04/12/2026), chưa push.

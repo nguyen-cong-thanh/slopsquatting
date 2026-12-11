@@ -16,10 +16,13 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from slopcollect.stages.label import LABELER_VERSION
+from slopcollect.review.scope import PAPER_LABELER_VERSION as LABELER_VERSION  # nhãn phạm vi bài (5 họ model)
 
-MODELS = ("llama31-8b-deepinfra", "deepseek-v41-flash-deepinfra", "glm53-internal")
-SHORT = {"llama31-8b-deepinfra": "llama", "deepseek-v41-flash-deepinfra": "deepseek", "glm53-internal": "glm"}
+# 5 model chính của bài (từ 11/12/2026 Llama và GLM nằm ngoài phạm vi bài).
+MODELS = ("mistral-small-32-24b-deepinfra", "qwen36-35b-a3b-deepinfra", "nemotron35-super-deepinfra",
+          "deepseek-v41-flash-deepinfra", "mimo-v26-pro-deepinfra")
+SHORT = {"mistral-small-32-24b-deepinfra": "mistral", "qwen36-35b-a3b-deepinfra": "qwen", "nemotron35-super-deepinfra": "nemotron",
+         "deepseek-v41-flash-deepinfra": "deepseek", "mimo-v26-pro-deepinfra": "mimo"}
 METHODS = ("pip_install", "llm_list")
 HALLUCINATED = ("hallucinated_absent", "registered_hallucination")
 SELECTION = "variants-v1"
@@ -146,7 +149,7 @@ def load(db: str, *, seed: str = "split-v1", test_share: float = 0.25, negatives
         conn, params=[json.dumps(REASK), SELECTION, *METHODS],
     )
     lab = labels.set_index("norm_name")["label"]
-    variants = variants[variants["variant"].map(lab).isin(HALLUCINATED)].drop_duplicates()
+    variants = variants[variants["variant"].map(lab).isin(HALLUCINATED) & variants["model_key"].isin(MODELS)].drop_duplicates()
 
     # Chia tập theo nhóm tên gần giống. Mọi tên bịa xuất hiện trong các lần hỏi lại (kho biến thể của kẻ
     # tấn công) ép vào tập test, để tấn công chỉ đánh giá trên tên mô hình chưa thấy khi huấn luyện.

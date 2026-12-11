@@ -17,7 +17,10 @@ import numpy as np
 import pandas as pd
 
 from slopcollect.detect import attack as atk
-from slopcollect.detect import tier2_cutoff
+try:  # chỉ cần khi chạy phần mốc dữ liệu cũ (không có --no-cutoff)
+    from slopcollect.detect import tier2_cutoff
+except ImportError:
+    tier2_cutoff = None
 from slopcollect.detect.data import META_COLS, MODELS, SHORT, Dataset, _bucket, describe, load
 from slopcollect.detect.models import NameFeaturizer, auc, name_only_models, rate, threshold_at_fpr, tier2_models
 
@@ -230,22 +233,36 @@ def main() -> None:
     ap.add_argument("--reuse", action="store_true", help="dùng lại bảng dữ liệu đã dựng (dataset.pkl) thay vì đọc lại CSDL")
     ap.add_argument("--negatives", default="real,pre_cutoff_unverified",
                     help="các nhãn dùng làm lớp tên thật (mặc định cả nhóm có từ trước mốc chưa kiểm; 'real' = chỉ tên đã duyệt)")
+    ap.add_argument("--dataset", default="", help="thư mục Parquet (timeaware.save_dataset, có name_features.parquet): chạy không cần CSDL, ví dụ trên Colab")
+    ap.add_argument("--no-cutoff", action="store_true", help="bỏ phần tầng 2 với mốc cũ (đã thay bằng slopcollect.detect.timeaware)")
+    ap.add_argument("--export-dataset", default="", help="dựng dữ liệu từ CSDL, ghi thư mục Parquet + đặc trưng tên rồi dừng")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     t0 = time.time()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    cache = out / "dataset.pkl"
-    if args.reuse and cache.exists():
-        ds = pickle.loads(cache.read_bytes())
+    from slopcollect.detect import timeaware as ta
+
+    if args.dataset:
+        ds = ta.load_dataset(args.dataset)
+        nf = ta.PrecomputedNames(pd.read_parquet(Path(args.dataset) / "name_features.parquet"))
     else:
-        ds = load(args.db, negatives=tuple(x for x in args.negatives.split(",") if x))
-        cache.write_bytes(pickle.dumps(ds))
+        cache = out / "dataset.pkl"
+        if args.reuse and cache.exists():
+            ds = pickle.loads(cache.read_bytes())
+        else:
+            ds = load(args.db, negatives=tuple(x for x in args.negatives.split(",") if x))
+            cache.write_bytes(pickle.dumps(ds))
+        conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True, timeout=120)
+        pypi = {r[0] for r in conn.execute("SELECT norm_name FROM pypi_index WHERE snapshot_id = ?", (ds.snapshot_id,))}
+        conn.close()
+        nf = NameFeaturizer(pypi)
     log.info("dữ liệu: %s", json.dumps(describe(ds), ensure_ascii=False))
-    conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True, timeout=120)
-    pypi = {r[0] for r in conn.execute("SELECT norm_name FROM pypi_index WHERE snapshot_id = ?", (ds.snapshot_id,))}
-    conn.close()
-    nf = NameFeaturizer(pypi)
+    if args.export_dataset:
+        ta.save_dataset(ds, args.export_dataset)
+        ta.save_name_features(ds, nf, args.export_dataset)
+        log.info("đã ghi %s (%.0f giây)", args.export_dataset, time.time() - t0)
+        return
     if args.only_cutoff:
         # Chỉ chạy phần tầng 2 với mốc (thường và có mẫu tấn công), ghi riêng results_cutoff.*
         cuts = tier2_cutoff.load_cutoffs(args.cutoffs)
@@ -262,7 +279,7 @@ def main() -> None:
     attack_res = run_attack(ds, nf, t2, names_res, atk.Costs())
     clean = lambda d: {k: (clean(v) if isinstance(v, dict) else v) for k, v in d.items() if not str(k).startswith("_")}  # noqa: E731
     res = {"data": describe(ds), "shared_names": shared, "name_only": clean(names_res), "tier2": clean(t2), "attack": attack_res}
-    if Path(args.cutoffs).exists():
+    if Path(args.cutoffs).exists() and not args.no_cutoff:
         cuts = tier2_cutoff.load_cutoffs(args.cutoffs)
         if not args.only_adversarial:
             res["tier2_cutoff"] = tier2_cutoff.run(ds, nf, atk.Costs(), cuts)

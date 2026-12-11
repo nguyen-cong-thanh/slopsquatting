@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from slopcollect.stages.label import LABELER_VERSION
+from slopcollect.review.scope import PAPER_LABELER_VERSION as LABELER_VERSION  # nhãn phạm vi bài (5 họ model)
 
 METHODS = ("pip_install", "llm_list")
 HALL = ("hallucinated_absent", "registered_hallucination")
