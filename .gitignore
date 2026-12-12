@@ -1,5 +1,5 @@
 # Dữ liệu thu thập: không đưa lên git (tên gói ảo giác cần công bố có trách nhiệm)
-data/
+/data/
 dist/
 
 # Cấu hình model riêng của từng máy (địa chỉ server, tên model)
