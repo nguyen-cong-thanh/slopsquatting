@@ -98,8 +98,16 @@ def main() -> None:
     abst = sum(1 for p, q in dis if q == "uncertain")
     contested = pd.read_csv(a.contested)
     ncol = "norm_name" if "norm_name" in contested.columns else contested.columns[1]
+    v3 = dict(conn.execute("SELECT norm_name, label FROM labels WHERE labeler_version = 'rules-v3'").fetchall())
+    pr3 = [(v3.get(n, ""), str(x)) for n, x in zip(ck.ten_goi, ck.nhan)]
+    dis3 = [(p, q) for p, q in pr3 if p != q]
+    abst3 = sum(1 for p, q in dis3 if q == "uncertain")
+    # Bài báo dùng số so với v3 (nhãn phát hành, mục A4 phản biện); v2 giữ để đối chiếu bản cũ
     res["third_check"] = {"rows": int(len(ck)), "vs_v2": kappa(pr), "disagreements": len(dis), "abstentions": abst,
-                          "substantive": len(dis) - abst, "contested_adjudicated": int(contested[ncol].isin(scope).sum())}
+                          "substantive": len(dis) - abst,
+                          "vs_v3": {**kappa(pr3), "disagreements": len(dis3), "abstentions": abst3, "substantive": len(dis3) - abst3},
+                          "contested_adjudicated": int(contested[ncol].isin(scope).sum()),
+                          "contested_changed": [n for n in ("hython", "circulus") if n in scope]}
 
     # 5. Tên bị đăng ký giữa hai lần chụp (đọc tay), chỉ tên trong phạm vi; thứ tự so với câu trả lời của model trong phạm vi
     rs = pd.read_csv(a.resnapshot)
