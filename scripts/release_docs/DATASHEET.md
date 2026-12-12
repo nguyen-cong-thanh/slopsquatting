@@ -12,7 +12,7 @@ the data.
 
 | File | Content |
 |---|---|
-| `slopsquatting-pypi-icisn2027.csv.gz` | one row per suggested package name (38,794 rows): label, the evidence behind it, per-model counts |
+| `slopsquatting-pypi-icisn2027.csv.gz` | one row per suggested package name (38,792 rows): label, the evidence behind it, per-model counts |
 | `responses-icisn2027.csv.gz` | one row per model response (372,231 rows): question, response, extracted names |
 | `cutoffs.csv` | training-data cutoff, release date and source for each model version |
 | `detector/` | the pair-level detector dataset used in Section 6 (Parquet) |
@@ -36,6 +36,8 @@ All CSV files are UTF-8; the two large ones are gzip-compressed.
 
 ## Labels (`label` column)
 
+Two strings that the extractor misread as package names were removed.
+
 | Label | Meaning | Names |
 |---|---|---:|
 | `hallucinated_absent` | not on PyPI | 22,881 |
@@ -46,7 +48,6 @@ All CSV files are UTF-8; the two large ones are gzip-compressed.
 | `uncertain` | inspected, evidence insufficient | 72 |
 | `known_malicious` | on the OSV or Datadog malicious-package lists | 39 |
 | `registered_hallucination` | registered more than 30 days after the cutoff of a suggesting model, and its content was seen to be empty | 32 |
-| `extraction_error` | not a package name (extraction mistake) | 2 |
 
 A `registered_hallucination` is an empty registration of a hallucinated name; the label does not claim malicious intent.
 Timing uses the earliest cutoff among the models that suggested the name. Models without a published cutoff use the
@@ -75,7 +76,7 @@ release date of the weights as an upper bound (`cutoff_bound = upper` in `cutoff
 `reason` values: `not_on_pypi`, `code_matches_description`, `empty_after_cutoff`, `empty_before_cutoff`,
 `defensive_or_redirect`, `code_mismatch_description`, `copy_of_other_package`, `obfuscated_code`,
 `binary_without_description`, `files_removed_content_unseen`, `empty_timing_unknown`, `files_removed_before_cutoff`,
-`before_all_cutoffs_unchecked`, `stdlib_name`, `in_malicious_list`, `extraction_error`.
+`before_all_cutoffs_unchecked`, `stdlib_name`, `in_malicious_list`.
 
 Relabeling examples: keep only certain registered hallucinations with `models_released_before_upload` non-empty; change
 the "has code" threshold with `code_lines`, `other_code_lines`, `binary_kb`.

@@ -176,6 +176,7 @@ def main() -> None:
         (out / "MANIFEST.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
         print(json.dumps(manifest, ensure_ascii=False, indent=2))
         return
+    kept = {r[0] for r in rows}  # chỉ các tên có trong tệp tên (bản 5f đã bỏ lỗi trích)
     names_by_gen: dict[str, list[str]] = defaultdict(list)
     for g, n in conn.execute("SELECT DISTINCT gen_id, norm_name FROM mentions"):
         names_by_gen[g].append(n)
@@ -187,7 +188,7 @@ def main() -> None:
                 "SELECT g.gen_id, g.model_key, g.task_id, g.prompt_id, p.text, g.sample_idx, g.parent_gen_id, g.created_at, g.response_text "
                 f"FROM generations g JOIN prompts p ON p.prompt_id = g.prompt_id WHERE g.error IS NULL AND g.model_key NOT IN ({excl}) "
                 "ORDER BY g.model_key, g.created_at"):
-            w.writerow([g, m, t, pid, ptxt, smp, parent or "", created, resp, ";".join(sorted(n for n in names_by_gen.get(g, []) if n in per_model))])
+            w.writerow([g, m, t, pid, ptxt, smp, parent or "", created, resp, ";".join(sorted(n for n in names_by_gen.get(g, []) if n in per_model and n in kept))])
             n_resp += 1
     conn.close()
 

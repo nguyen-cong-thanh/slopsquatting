@@ -8,6 +8,7 @@ rules-v3 được gán trên câu trả lời của mọi model, và tiêu chí 
     (registered_hallucination, real, uncertain) mà nay thành "before" (gói có từ trước mốc của mọi model trong phạm vi
     đã gợi ý nó) thì chuyển thành pre_cutoff_unverified, đúng như khi lưới lọc chỉ thấy các model này. Tên đã là "before"
     với mọi model thì giữ nguyên nhãn (không đổi gì so với rules-v3). Các nhãn khác không phụ thuộc model nên giữ nguyên.
+  - bỏ hẳn tên nhãn extraction_error (không phải tên gói: bộ đọc lấy nhầm chữ trong câu trả lời).
 
 Ghi vào bảng labels với labeler_version = rules-v3-5f (thêm dòng, không sửa rules-v3).
 
@@ -57,7 +58,7 @@ def scoped_labels(conn: sqlite3.Connection, cutoffs: str = "configs/cutoffs.toml
             "SELECT norm_name, label, rule, needs_review, evidence_json FROM labels WHERE labeler_version = ?", (LABELER_VERSION,)):
         models = sb.get(n, set())
         keep = models - set(OUT_OF_SCOPE)
-        if not keep:
+        if not keep or lab == "extraction_error":  # lỗi trích không phải tên gói: bỏ khỏi bộ nhãn của bài
             continue
         new, note = lab, {"from": LABELER_VERSION, "models_in_scope": sorted(keep)}
         if lab in TIMED and keep != models:
