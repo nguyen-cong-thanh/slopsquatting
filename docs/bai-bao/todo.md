@@ -74,6 +74,6 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 - Nhãn trong phạm vi bài: `rules-v3-5f` (`src/slopcollect/review/scope.py`), tính lại phép thử thời gian chỉ với model trong phạm vi: 32 tên bịa đã bị đăng ký, 28 gói chiếm tên thật trong bộ dữ liệu phát hiện.
 - Mọi số trong `main.tex` và `main-vi.tex` đã tính lại (`src/slopcollect/review/paper5f.py`, `data/exports/*-5f-20261212`). Các mục A, B, C, E ở trên còn nhắc 74/88 gói, Llama 0,77, GLM, "3 model nguồn" là số cũ: đọc lại theo số mới, phần lớn đã tự hết hiệu lực.
 - [x] Dịch hai bản qua Overleaf (12/12): cả hai đúng 10 trang tính cả tài liệu tham khảo, không lỗi, không tràn lề. Đã rút gọn mục 6 (gộp "Kết quả" với "Độ bền"), Thảo luận, Hạn chế, Kết luận và vài câu ở mục 5; bỏ câu về độ dài tên (trung vị 14 so với 10 ký tự). Bài đang sát 10 trang: thêm chữ nào thì phải bớt chữ khác.
-- [ ] Tên bài còn "Detection Baseline": tác giả quyết định có đổi thành "...and a Time-Aware Detector" không.
+- [x] Đổi tên bài (12/12): "...: A Time-Aware Labeled PyPI Dataset and a Provenance-Based Detector" (không dùng "Time-Aware Detector" để khỏi lặp "Time-Aware").
 - [ ] Hạn chế cần nhớ khi trả lời phản biện: 25/28 gói thật có phần vòng lặp (nhãn dùng cùng bằng chứng thời gian); ước lượng danh sách theo dõi lạc quan (hai bên chung bộ câu hỏi); dương tính giả của Mistral 4,3% do mốc chính thức có vẻ cũ.
 - [x] Commit code và thư mục bài báo: commit f9a3b00 trên main (04/12/2026), chưa push.
