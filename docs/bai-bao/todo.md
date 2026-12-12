@@ -9,6 +9,21 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 - [ ] Mã nguồn (C2): có công bố không, ở đâu (GitHub công khai, hay cấp theo yêu cầu).
 - [ ] Tên thầy viết "Duc Tho Mai" hay "Duc-Tho Mai" (hồ sơ ORCID của thầy có gạch nối).
 - [ ] ORCID của Van Hieu Nguyen, để khai khi nộp bài.
+- [ ] Báo cho PyPI (responsible disclosure) trước khi nộp hay không; phản biện mù có hỏi. Bài hiện không có câu nào về việc này.
+
+## Phản biện mù toàn bài, 12/12
+
+Một agent mới, chỉ đọc `main.tex` và `refs.bib`, đánh giá BORDERLINE với 26 ý. Đã đối chiếu từng ý với dữ liệu và sửa cả hai bản (vẫn 10 trang, không tràn lề):
+
+- Tóm tắt nói quá: bỏ so sánh 0,48% với 0,19% (khoảng tin cậy chồng nhau); ghi rõ bộ metadata huấn luyện trên gói mô phỏng, bắt nhiều nhất 2/28 gói thật vì dựa vào tuổi gói; luật nguồn gốc 0% "theo cách dựng".
+- Sai số liệu: "160 nhãn thay đổi sau đối chiếu" sửa thành 96 tên được đối chiếu, đổi 9 nhãn (`paper5f.py` khoá `reconcile`); 94 tên chỉ qua một lượt được nêu rõ; R1 là Claude, R2 là 12 phiên GPT-6.1.
+- Định nghĩa: mốc dữ liệu sớm nhất trong các mô hình gợi ý; mẫu âm của bộ phát hiện; "gói chiếm tên thật" = tên ảo giác đã bị đăng ký; tên ảo giác gồm những gì; 32 so với 28 (4 tên chỉ phiên bản cũ gợi ý); tuổi trung vị gói thật 597 ngày so với 56 ngày.
+- Dương tính giả của luật: đều là gói thật ra đời sau mốc, tức lời gợi ý cũng là ảo giác; Mistral gợi ý 24/28 gói thật.
+- Bảng 3: bỏ dòng đặc trưng thủ công, thêm dòng LR (2/28); chú thích AUC của luật.
+- Bỏ mục Thảo luận, gộp vào Kết luận; bỏ tiêu đề mục con "Lệnh cài đặt…" và "Câu hỏi nào…".
+- Hạn chế: một nhà cung cấp suy luận; mốc chính thức của Mistral có thể quá sớm; nhãn chỉ bắt gói rỗng; không có bộ phát hiện đã công bố làm mốc so sánh.
+- refs.bib: Ohm (DIMVA 2020, LNCS 12223), Ladisa (IEEE), Churilov v4, ngày truy cập Trend Micro và 0pstech.
+- Không làm vì hết chỗ: cột dương tính giả trên gói mới, bảng mốc dữ liệu 16 phiên bản, trích dẫn OSV/Datadog/PEP 503, URL mã nguồn (chờ C2).
 
 ## Đã xử lý ngày 12/12 (theo số trong phạm vi 5 model)
 

@@ -87,7 +87,13 @@ def main() -> None:
     pairs = [(before[n], ai[n]) for n in before if n in ai and n in scope]
     readable = [(before[n], ai[n]) for n in before if n in ai and n in scope and ev.get(n, {}).get("content") == "ok"]
     res["review"] = {"reviewed_in_scope": sum(1 for n in ov if n in scope), "all": kappa(pairs), "content_readable": kappa(readable),
-                     "after_reconcile_changed": sum(1 for n in before if n in scope and n in ov and ov[n]["override_label"] != before[n])}
+                     "after_reconcile_changed": sum(1 for n in before if n in scope and n in ov and ov[n]["override_label"] != before[n]),
+                     "single_pass": sum(1 for n in ov if n in scope) - len(pairs)}
+    # Bước đối chiếu 30/11 (bài báo dùng số này; "after_reconcile_changed" gộp cả các đổi nhãn về sau)
+    rc = pd.read_csv("data/review/reconcile_20261130.csv")
+    rc = rc[rc.norm_name.isin(scope)]
+    res["review"]["reconcile"] = {"names": int(len(rc)),
+                                  "changed": int((rc.r1.astype(str).str.split("/").str[0] != rc.final_label.astype(str)).sum())}
 
     # 4. Phiếu kiểm thứ ba (AI có tra web, người duyệt lại), so với nhãn v2 như bản gốc
     v2 = {r["norm_name"]: r["label"] for r in csv.DictReader(open(a.labels_v2, encoding="utf-8"))}
