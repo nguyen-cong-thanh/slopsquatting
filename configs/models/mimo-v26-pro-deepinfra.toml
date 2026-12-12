@@ -1,4 +1,4 @@
-description = "Xiaomi MiMo-V2.6-Pro (1,02T / 42B), model chính thay GLM 5.3 (26/11/2026), qua DeepInfra. Khóa API đọc từ file, không nằm trong repo."
+description = "Xiaomi MiMo-V2.6-Pro (1,02T / 42B), model chính, qua DeepInfra. Khóa API đọc từ file, không nằm trong repo."
 backend = "openai_compat"
 base_url = "https://api.deepinfra.com/v1/openai"
 model = "XiaomiMiMo/MiMo-V2.6-Pro"
