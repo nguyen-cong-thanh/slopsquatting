@@ -78,7 +78,7 @@ def _h(n: str) -> str:
 
 
 FULL_MODELS = ("mistral-small-32-24b-deepinfra", "qwen36-35b-a3b-deepinfra", "nemotron35-super-deepinfra",
-               "deepseek-v41-flash-deepinfra", "mimo-v26-pro-deepinfra", "glm53-internal", "llama31-8b-deepinfra")
+               "deepseek-v41-flash-deepinfra", "mimo-v26-pro-deepinfra")
 EXTRACT_ERRORS = ["đúng", "gói hệ sinh thái khác", "module tự viết", "tên ví dụ/giữ chỗ", "trích nhầm chữ", "tên thư viện chuẩn", "cách viết khác của gói có thật", "khác"]
 
 

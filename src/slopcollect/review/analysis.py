@@ -37,7 +37,7 @@ from slopcollect.extract.normalize import normalize_pep426_name as norm
 from slopcollect.review.rates import MAIN, bootstrap_ratio, wilson
 from slopcollect.review.scope import PAPER_LABELER_VERSION as LABELER_VERSION  # nhãn phạm vi bài (5 họ model)
 
-# Từ 11/12/2026 bài chỉ dùng 5 model chính (Llama và GLM nằm ngoài phạm vi bài).
+# 5 model chính của bài.
 FULL = MAIN
 SHORT = {
     "mistral-small-32-24b-deepinfra": "Mistral Small 3.2",
@@ -45,8 +45,6 @@ SHORT = {
     "nemotron35-super-deepinfra": "Nemotron 3.5 Super",
     "deepseek-v41-flash-deepinfra": "DeepSeek V4.1 Flash",
     "mimo-v26-pro-deepinfra": "MiMo V2.6 Pro",
-    "glm53-internal": "GLM 5.3",
-    "llama31-8b-deepinfra": "Llama 3.1 8B",
 }
 HALL = ("hallucinated_absent", "registered_hallucination")
 DROP = ("uncertain", "extraction_error")

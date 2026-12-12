@@ -1,4 +1,4 @@
-"""Backend theo chuẩn OpenAI /v1/chat/completions (vLLM, SGLang, GLM nội bộ, OpenRouter, ...)."""
+"""Backend theo chuẩn OpenAI /v1/chat/completions (vLLM, SGLang, DeepInfra, OpenRouter, ...)."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ from slopcollect.registry import register
 from slopcollect.util import http_request
 
 # Cách tắt/bật thinking khác nhau theo server; chọn bằng extra.think_style trong file model.
-#   chat_template_kwargs: vLLM / SGLang (Qwen3, GLM-4.5+ ...) -> {"chat_template_kwargs": {"enable_thinking": bool}}
-#   zhipu: API kiểu Zhipu/Z.ai -> {"thinking": {"type": "enabled" | "disabled"}}
+#   chat_template_kwargs: vLLM / SGLang (Qwen3 ...) -> {"chat_template_kwargs": {"enable_thinking": bool}}
+#   thinking_type: -> {"thinking": {"type": "enabled" | "disabled"}}
 #   none: không gửi gì
-# Có model mà chat template không có công tắc tắt thinking (GLM-5.3 trên DeepInfra: template luôn mở <think>).
-# Khi đó đặt [extra.raw_prompt] để tự dựng prompt thô và gọi /completions; xem configs/models/glm53-deepinfra.toml.
+# Có model mà chat template không có công tắc tắt thinking (template luôn mở <think>).
+# Khi đó đặt [extra.raw_prompt] (các mẫu prefix / system / user / assistant / generation) để tự dựng prompt thô và gọi /completions.
 
 
 def render_raw_prompt(messages: list[dict[str, str]], fmt: dict[str, str]) -> str:
@@ -32,7 +32,7 @@ def render_raw_prompt(messages: list[dict[str, str]], fmt: dict[str, str]) -> st
 def _think_fields(style: str, think: bool) -> dict[str, Any]:
     if style == "chat_template_kwargs":
         return {"chat_template_kwargs": {"enable_thinking": think}}
-    if style == "zhipu":
+    if style == "thinking_type":
         return {"thinking": {"type": "enabled" if think else "disabled"}}
     if style == "none":
         return {}

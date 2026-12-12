@@ -27,8 +27,7 @@ METHODS = ("pip_install", "llm_list")
 HALLUCINATED = ("hallucinated_absent", "registered_hallucination")
 N_SAMPLES = 10
 
-# Năm model chính (kế hoạch 25/11/2026; MiMo-V2.6-Pro thay GLM 5.3 ngày 26/11/2026), dùng để đếm số model cùng
-# bịa ra một tên. Llama 3.1 8B và GLM 5.3 chỉ còn là đối chứng.
+# Năm model chính của bài, dùng để đếm số model cùng bịa ra một tên.
 MAIN_MODELS = (
     "mistral-small-32-24b-deepinfra",
     "qwen36-35b-a3b-deepinfra",
@@ -38,7 +37,7 @@ MAIN_MODELS = (
 )
 
 # Họ model: bản gốc -> các phiên bản khác cùng cỡ (cũ hơn), kèm thời điểm phát hành khi biết chắc.
-# reask: model chứa các lần hỏi lại của chính bản gốc (GLM 5.3 gốc chạy trên máy nội bộ, hỏi lại qua DeepInfra).
+# reask (tùy chọn): model chứa các lần hỏi lại của chính bản gốc, nếu khác bản gốc.
 FAMILIES = {
     "mistral-small-32-24b-deepinfra": {
         "label": "Mistral Small 3.2 24B (06/2025)",
@@ -68,20 +67,6 @@ FAMILIES = {
     "mimo-v26-pro-deepinfra": {
         "label": "MiMo-V2.6-Pro 1T-A42B (09/2026)",
         "versions": {"mimo-v25-pro-deepinfra": "MiMo-V2.5-Pro 1T-A42B (04/2026)"},
-    },
-    # Đối chứng (bỏ khỏi nhóm chính 26/11/2026 vì chi phí).
-    "glm53-internal": {
-        "label": "GLM 5.3 (đối chứng)",
-        "reask": "glm53-deepinfra",
-        "versions": {"glm52-deepinfra": "GLM 5.2 (06/2026)"},
-    },
-    # Đối chứng (không còn là model chính): không có bản cũ cùng cỡ.
-    "llama31-8b-deepinfra": {
-        "label": "Llama 3.1 8B (07/2024, đối chứng)",
-        "versions": {
-            "llama33-70b-deepinfra": "Llama 3.3 70B (12/2024, khác cỡ)",
-            "llama4-scout-deepinfra": "Llama 4 Scout (04/2025, khác cỡ)",
-        },
     },
 }
 

@@ -1,11 +1,11 @@
 """Dòng lệnh.
 
-  python -m slopcollect run flows/pilot.toml               chạy cả luồng
-  python -m slopcollect run flows/local-full.toml --keep-going   chạy dài: tự chạy lại khi lỗi cho tới khi xong
-  python -m slopcollect status flows/local-full.toml       tiến độ: đã xong / còn lại / lỗi / thời gian còn lại
-  python -m slopcollect run flows/pilot.toml --only generate
+  python -m slopcollect run flows/smoke.toml               chạy cả luồng
+  python -m slopcollect run flows/mimo-full.toml --keep-going   chạy dài: tự chạy lại khi lỗi cho tới khi xong
+  python -m slopcollect status flows/mimo-full.toml        tiến độ: đã xong / còn lại / lỗi / thời gian còn lại
+  python -m slopcollect run flows/smoke.toml --only generate
   python -m slopcollect stage generate model=qwen35-4b-kali task=spracklen_code_v1 limit=20
-  python -m slopcollect merge data/glm.sqlite              gộp CSDL mang từ máy khác về
+  python -m slopcollect merge data/other.sqlite            gộp CSDL mang từ máy khác về
   python -m slopcollect info                               đếm số dòng các bảng
   python -m slopcollect ping qwen35-4b-kali                gửi một câu hỏi ngắn để thử kết nối model
   python -m slopcollect list                               liệt kê bước, backend, nguồn, luật có sẵn

@@ -147,6 +147,10 @@ def main() -> None:
     cut = filter_cutoffs(head_bytes(root, "configs/cutoffs.toml").decode())
     (code / "configs/cutoffs.toml").write_text(cut, encoding="utf-8")
     shutil.copy(DOCS / "README-code.md", code / "README.md")
+    leaks = [str(f.relative_to(code)) for f in code.rglob("*") if f.is_file() and f.name != "pipreqs_mapping.txt"
+             and re.search(r"glm|(?<!o)llama|zhipu|gmask", f.read_text(encoding="utf-8", errors="ignore"), re.I)]
+    if leaks:
+        raise SystemExit(f"gói mã còn nhắc model ngoài phạm vi: {leaks}")
 
     for f in Path(a.dataset).iterdir():
         if f.is_file():

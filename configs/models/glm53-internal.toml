@@ -11,7 +11,7 @@ think = false
 seed_mode = "per_sample"
 
 [extra]
-# Cách tắt thinking: "chat_template_kwargs" (vLLM, SGLang), "zhipu" (API kiểu Zhipu/Z.ai), "none".
+# Cách tắt thinking: "chat_template_kwargs" (vLLM, SGLang), "thinking_type", "none".
 think_style = "chat_template_kwargs"
 # top_k không thuộc chuẩn OpenAI; vLLM/SGLang nhận. Đặt false nếu server báo lỗi tham số lạ.
 send_top_k = true

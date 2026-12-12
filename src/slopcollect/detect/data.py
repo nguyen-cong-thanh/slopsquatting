@@ -18,7 +18,7 @@ import pandas as pd
 
 from slopcollect.review.scope import PAPER_LABELER_VERSION as LABELER_VERSION  # nhãn phạm vi bài (5 họ model)
 
-# 5 model chính của bài (từ 11/12/2026 Llama và GLM nằm ngoài phạm vi bài).
+# 5 model chính của bài.
 MODELS = ("mistral-small-32-24b-deepinfra", "qwen36-35b-a3b-deepinfra", "nemotron35-super-deepinfra",
           "deepseek-v41-flash-deepinfra", "mimo-v26-pro-deepinfra")
 SHORT = {"mistral-small-32-24b-deepinfra": "mistral", "qwen36-35b-a3b-deepinfra": "qwen", "nemotron35-super-deepinfra": "nemotron",
@@ -26,8 +26,8 @@ SHORT = {"mistral-small-32-24b-deepinfra": "mistral", "qwen36-35b-a3b-deepinfra"
 METHODS = ("pip_install", "llm_list")
 HALLUCINATED = ("hallucinated_absent", "registered_hallucination")
 SELECTION = "variants-v1"
-# Model dùng để hỏi lại câu đã chọn, nếu khác model gốc: GLM 5.3 thu thập gốc trên máy nội bộ, hỏi lại qua DeepInfra.
-REASK = {"glm53-internal": "glm53-deepinfra"}
+# Model dùng để hỏi lại câu đã chọn, nếu khác model gốc (ví dụ bản gốc chạy cục bộ, hỏi lại qua API). Bài: không có.
+REASK: dict[str, str] = {}
 
 META_COLS = [
     "age_days", "log_downloads", "n_releases", "n_files", "log_stars", "has_github", "github_age_days",

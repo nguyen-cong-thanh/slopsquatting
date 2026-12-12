@@ -149,7 +149,7 @@ def stats(
 
 
 def _variant_stats(conn: Any, selection_id: str, labeler_version: str, meths: list[str], reask: dict[str, str]) -> dict[str, Any]:
-    """reask: model gốc -> model dùng để hỏi lại (GLM: chọn tên từ máy nội bộ, hỏi lại qua DeepInfra)."""
+    """reask: model gốc -> model dùng để hỏi lại, nếu khác model gốc (ví dụ bản gốc chạy cục bộ, hỏi lại qua API)."""
     sel = conn.execute("SELECT norm_name, model_key, prompt_id FROM selections WHERE selection_id = ?", (selection_id,)).fetchall()
     ph = ",".join("?" * len(meths))
     out_rows = []

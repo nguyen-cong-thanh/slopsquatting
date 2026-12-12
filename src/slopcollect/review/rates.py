@@ -112,8 +112,7 @@ def to_md(res: dict) -> str:
             f"{pct(r['response_rate'])} [{pct(r['response_ci'][0])}–{pct(r['response_ci'][1])}] | {r['unique_hall']} | "
             f"{pct(r['registered_share'])} [{pct(r['registered_ci'][0])}–{pct(r['registered_ci'][1])}] ({r['registered']}) |")
     lines += ["", "Khoảng tin cậy của tỷ lệ lượt gợi ý: bootstrap theo câu hỏi, 1.000 lần. Hai tỷ lệ còn lại: Wilson.",
-              "Model chính: năm họ model của bộ dữ liệu, hỏi trên toàn bộ 18.033 câu hỏi. GLM 5.3 (máy nội bộ) và Llama 3.1 8B cũng hỏi đủ "
-              "18.033 câu (thu thập đợt đầu). Các model còn lại là bản cũ hơn, chỉ hỏi trên khoảng 230 câu hỏi được chọn vì bản mới đã bịa "
+              "Model chính: năm họ model của bộ dữ liệu, hỏi trên toàn bộ 18.033 câu hỏi. Các model còn lại là bản cũ hơn, chỉ hỏi trên khoảng 230 câu hỏi được chọn vì bản mới đã bịa "
               "tên ở đó (đo độ lặp lại), nên tỷ lệ của chúng cao hơn và KHÔNG so trực tiếp được với các model hỏi đủ bộ câu hỏi."]
     return "\n".join(lines) + "\n"
 

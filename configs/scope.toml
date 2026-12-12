@@ -1,0 +1,4 @@
+# Model đã thu thập nhưng nằm ngoài phạm vi bài ICISN 2027 (từ 11/12/2026): bị loại khỏi nhãn rules-v3-5f và mọi số liệu
+# của bài (slopcollect.review.scope). Gói mã cấp theo yêu cầu không có file này, nên không loại model nào.
+exclude = ["glm52-deepinfra", "glm53-deepinfra", "glm53-internal",
+           "llama31-8b-deepinfra", "llama33-70b-deepinfra", "llama4-scout-deepinfra"]

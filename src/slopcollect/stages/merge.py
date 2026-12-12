@@ -1,4 +1,4 @@
-"""Bước merge: gộp file SQLite mang về từ máy khác (ví dụ máy chạy GLM) vào CSDL hiện tại."""
+"""Bước merge: gộp file SQLite mang về từ máy khác (ví dụ máy chạy model cục bộ) vào CSDL hiện tại."""
 
 from __future__ import annotations
 

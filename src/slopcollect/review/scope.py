@@ -1,7 +1,8 @@
 """Nhãn cho phạm vi bài báo: chỉ 5 họ model (Mistral, Qwen, Nemotron, DeepSeek, MiMo, kể cả bản cũ và bản thử).
 
-Từ 11/12/2026, Llama và GLM nằm ngoài phạm vi bài. Bộ nhãn rules-v3 được gán trên câu trả lời của mọi model, và tiêu chí
-thời gian (slopcollect.timing) dùng mốc dữ liệu của MỌI model đã gợi ý một tên. Khi bỏ Llama và GLM:
+Model ngoài phạm vi bài liệt kê trong configs/scope.toml (khóa exclude; không có file thì không loại model nào). Bộ nhãn
+rules-v3 được gán trên câu trả lời của mọi model, và tiêu chí thời gian (slopcollect.timing) dùng mốc dữ liệu của MỌI model
+đã gợi ý một tên. Khi loại các model ngoài phạm vi:
   - chỉ giữ tên được ít nhất một model trong phạm vi gợi ý;
   - tính lại tiêu chí thời gian chỉ với các model trong phạm vi. Nhãn do duyệt tay sau lưới lọc thời gian
     (registered_hallucination, real, uncertain) mà nay thành "before" (gói có từ trước mốc của mọi model trong phạm vi
@@ -18,15 +19,25 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import tomllib
 from collections import Counter
 from datetime import datetime, timezone
+from pathlib import Path
 
 from slopcollect.stages.label import LABELER_VERSION, parse_time
 from slopcollect.timing import load_cutoffs, timing
 
 PAPER_LABELER_VERSION = "rules-v3-5f"
-OUT_OF_SCOPE = ("glm52-deepinfra", "glm53-deepinfra", "glm53-internal",
-                "llama31-8b-deepinfra", "llama33-70b-deepinfra", "llama4-scout-deepinfra")
+
+
+def _excluded() -> tuple[str, ...]:
+    for p in (Path("configs/scope.toml"), Path(__file__).resolve().parents[3] / "configs" / "scope.toml"):
+        if p.exists():
+            return tuple(tomllib.loads(p.read_text(encoding="utf-8")).get("exclude", []))
+    return ()
+
+
+OUT_OF_SCOPE = _excluded()
 TIMED = ("registered_hallucination", "real", "uncertain")
 
 

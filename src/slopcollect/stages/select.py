@@ -69,7 +69,7 @@ def select_variants(
 
     with conn:
         # Chọn lại thì thay lựa chọn cũ; nếu chỉ định models thì chỉ thay phần của các model đó
-        # (GLM chạy sau, chọn riêng mà không xóa lựa chọn của model khác trong cùng selection_id).
+        # (model chạy sau được chọn riêng mà không xóa lựa chọn của model khác trong cùng selection_id).
         if models:
             for m in models:
                 conn.execute("DELETE FROM selections WHERE selection_id = ? AND model_key = ?", (selection_id, m))

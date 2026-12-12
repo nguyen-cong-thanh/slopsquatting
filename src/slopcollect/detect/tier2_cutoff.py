@@ -35,9 +35,8 @@ log = logging.getLogger("slopdetect")
 CUT_COL = "reg_minus_cutoff_days"
 PRE_DAYS = 30
 # Tỷ lệ cặp (tên bịa, câu hỏi) mà phiên bản khác cùng họ vẫn gợi ý tên đó ít nhất một lần trong 10 lần
-# (data/exports/persistence/results.md, 14/11/2026): Llama 3.3 0.072, Llama 4 Scout 0.064; DeepSeek V3 0.416,
-# V3.1 0.396, V3.2 0.424, V4 Flash 0.44. GLM chưa đo.
-PERSISTENCE = {"llama31-8b-deepinfra": 0.068, "deepseek-v41-flash-deepinfra": 0.419}
+# (data/exports/persistence/results.md, 14/11/2026): DeepSeek V3 0.416, V3.1 0.396, V3.2 0.424, V4 Flash 0.44.
+PERSISTENCE = {"deepseek-v41-flash-deepinfra": 0.419}
 
 
 def _r(x: float) -> float:

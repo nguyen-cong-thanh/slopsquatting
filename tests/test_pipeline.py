@@ -283,7 +283,7 @@ def test_merge_two_machines(root, ctx, monkeypatch):
 
 
 def test_merge_from_older_db_missing_table(root, ctx):
-    # CSDL từ gói GLM cũ chưa có bảng mới (name_samples): vẫn gộp được, bỏ qua bảng thiếu.
+    # CSDL từ bản cũ chưa có bảng mới (name_samples): vẫn gộp được, bỏ qua bảng thiếu.
     run_stage(ctx, "load_prompts", {"source": "jsonl", "path": "fixtures/prompts.jsonl"})
     other_db = root / "data" / "old.sqlite"
     other = Context(conn=connect(other_db), root=root, db_path=other_db)
