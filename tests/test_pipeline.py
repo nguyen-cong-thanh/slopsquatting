@@ -212,11 +212,13 @@ def test_param_change_creates_new_generations(root, ctx):
 def test_local_model_config_overrides_repo_file(root):
     from slopcollect.config import load_model
 
-    assert load_model(root, "glm53-internal").base_url == "http://localhost:8000/v1"
-    local = root / "configs/models/glm53-internal.local.toml"
-    local.write_text('backend = "openai_compat"\nmodel = "zai/GLM-5.3"\nbase_url = "http://10.0.0.5:8000/v1"\n', encoding="utf-8")
-    m = load_model(root, "glm53-internal")
-    assert (m.base_url, m.model, m.key) == ("http://10.0.0.5:8000/v1", "zai/GLM-5.3", "glm53-internal")
+    (root / "configs/models/served.toml").write_text(
+        'backend = "openai_compat"\nmodel = "org/model"\nbase_url = "http://localhost:8000/v1"\n', encoding="utf-8")
+    assert load_model(root, "served").base_url == "http://localhost:8000/v1"
+    local = root / "configs/models/served.local.toml"
+    local.write_text('backend = "openai_compat"\nmodel = "org/model-b"\nbase_url = "http://10.0.0.5:8000/v1"\n', encoding="utf-8")
+    m = load_model(root, "served")
+    assert (m.base_url, m.model, m.key) == ("http://10.0.0.5:8000/v1", "org/model-b", "served")
 
 
 def test_perf_options_do_not_change_identity(root):
