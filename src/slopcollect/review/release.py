@@ -8,6 +8,9 @@ Hai tệp (CSV UTF-8, nén gzip), cùng MANIFEST.json có SHA-256:
 Ý nghĩa từng cột: docs/du-lieu/phat-hanh-du-lieu.md, mục C.
 
   .venv/bin/python -m slopcollect.review.release --out data/release/dataset-v3-20261130 --version v3
+
+Bản cấp theo yêu cầu cho bài ICISN 2027 (chỉ 5 họ model, nhãn rules-v3-5f; bỏ ghi chú duyệt tự do và tên tài khoản chủ gói):
+  .venv/bin/python -m slopcollect.review.release --scope 5f --out data/release/icisn2027-20261212/dataset --version icisn2027
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from slopcollect.review.evidence import has_function
+from slopcollect.review.scope import OUT_OF_SCOPE, PAPER_LABELER_VERSION
 from slopcollect.stages.label import LABELER_VERSION
 from slopcollect.timing import load_cutoffs, released_before, timing
 from slopcollect.util import parse_time
@@ -70,7 +74,12 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--version", default="v3")
     ap.add_argument("--names-only", action="store_true", help="chỉ xuất lại tệp tên, giữ tệp câu trả lời đã có")
+    ap.add_argument("--scope", choices=["all", "5f"], default="all", help="5f: chỉ 5 họ model của bài, nhãn rules-v3-5f")
     a = ap.parse_args()
+    scoped = a.scope == "5f"
+    labeler = PAPER_LABELER_VERSION if scoped else LABELER_VERSION
+    excl = ",".join(repr(m) for m in OUT_OF_SCOPE) if scoped else "''"
+
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cut = load_cutoffs(a.cutoffs)
@@ -84,24 +93,28 @@ def main() -> None:
 
     conn = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True, timeout=120)
     sid = conn.execute("SELECT snapshot_id FROM v_latest_snapshot").fetchone()[0]
-    models = [r[0] for r in conn.execute("SELECT DISTINCT model_key FROM generations ORDER BY 1")]
+    models = [r[0] for r in conn.execute(f"SELECT DISTINCT model_key FROM generations WHERE model_key NOT IN ({excl}) ORDER BY 1")]
     per_model: dict[str, dict[str, int]] = defaultdict(dict)
-    for n, m, k in conn.execute("SELECT v.norm_name, v.model_key, COUNT(*) FROM v_mentions v GROUP BY 1, 2"):
+    for n, m, k in conn.execute(f"SELECT v.norm_name, v.model_key, COUNT(*) FROM v_mentions v WHERE v.model_key NOT IN ({excl}) GROUP BY 1, 2"):
         per_model[n][m] = k
     agg = {r[0]: r[1:] for r in conn.execute(
-        "SELECT norm_name, COUNT(*), COUNT(DISTINCT prompt_id), GROUP_CONCAT(DISTINCT method) FROM v_mentions GROUP BY 1")}
+        "SELECT norm_name, COUNT(*), COUNT(DISTINCT prompt_id), GROUP_CONCAT(DISTINCT method) FROM v_mentions "
+        f"WHERE model_key NOT IN ({excl}) GROUP BY 1")}
+    base = {r[0]: r[1] for r in conn.execute("SELECT norm_name, label FROM labels WHERE labeler_version = ?", (LABELER_VERSION,))}
     feats = {r[0]: (r[1], r[2]) for r in conn.execute("SELECT norm_name, first_release_at, summary FROM package_features")}
     rows = conn.execute(
         "SELECT l.norm_name, l.label, ps.exists_on_pypi, ps.registrable, ps.reason, rr.norm_name IS NOT NULL "
         "FROM labels l JOIN package_status ps ON ps.norm_name = l.norm_name AND ps.snapshot_id = ? "
         "LEFT JOIN v_releases_removed rr ON rr.norm_name = l.norm_name "
-        "WHERE l.labeler_version = ? ORDER BY l.norm_name", (sid, LABELER_VERSION)).fetchall()
+        "WHERE l.labeler_version = ? ORDER BY l.norm_name", (sid, labeler)).fetchall()
 
     cols = ["name", "label", "reason", "evidence_tier", "reviewed", "review_note", "on_pypi", "registrable", "unregistrable_reason",
             "files_removed", "file_status", "file_read", "code_lines", "other_code_lines", "binary_kb", "latest_has_code",
             "owners", "organization", "summary", "intent_signals", "same_owner_names", "first_upload", "exists_before",
             "earliest_cutoff", "latest_cutoff", "timing", "models_before_upload", "models_released_before_upload",
             "n_mentions", "n_prompts", "extraction", "registered_after_snapshot"] + [f"n_{m}" for m in models]
+    if scoped:  # ghi chú duyệt là văn bản tự do tiếng Việt; tên tài khoản chủ gói không cần cho tái lập
+        cols = [c for c in cols if c not in ("review_note", "owners", "organization", "same_owner_names")]
     name_file = out / f"slopsquatting-pypi-{a.version}.csv.gz"
     with gzip.open(name_file, "wt", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
@@ -109,7 +122,9 @@ def main() -> None:
         for n, lab, exists, registrable, ureason, removed in rows:
             o, e, i, ow = ov.get(n), ev.get(n, {}), it.get(n, {}), own.get(n, {})
             crit = o["criterion"] if o else ""
-            if crit == "U":
+            if scoped and lab != base.get(n):  # nhãn đổi khi tính lại thời gian chỉ với model trong phạm vi
+                reason = AUTO_REASON.get(lab, "empty_timing_unknown" if lab == "uncertain" else lab)
+            elif crit == "U":
                 reason = uncertain_reason(o["note"])
             elif crit:
                 reason = CRIT_REASON.get(crit, crit)
@@ -151,7 +166,7 @@ def main() -> None:
                 "registered_after_snapshot": (rs[n]["label"] if n in rs else ""),
                 **{f"n_{m}": per_model.get(n, {}).get(m, 0) for m in models},
             }
-            w.writerow(rec)
+            w.writerow({k: v for k, v in rec.items() if k in cols})
 
     resp_file = out / f"responses-{a.version}.csv.gz"
     if a.names_only and resp_file.exists():
@@ -170,14 +185,16 @@ def main() -> None:
         w.writerow(["answer_id", "model", "task", "prompt_id", "prompt", "sample", "follow_up_of", "created_at", "response", "extracted_names"])
         for g, m, t, pid, ptxt, smp, parent, created, resp in conn.execute(
                 "SELECT g.gen_id, g.model_key, g.task_id, g.prompt_id, p.text, g.sample_idx, g.parent_gen_id, g.created_at, g.response_text "
-                "FROM generations g JOIN prompts p ON p.prompt_id = g.prompt_id WHERE g.error IS NULL ORDER BY g.model_key, g.created_at"):
-            w.writerow([g, m, t, pid, ptxt, smp, parent or "", created, resp, ";".join(sorted(names_by_gen.get(g, [])))])
+                f"FROM generations g JOIN prompts p ON p.prompt_id = g.prompt_id WHERE g.error IS NULL AND g.model_key NOT IN ({excl}) "
+                "ORDER BY g.model_key, g.created_at"):
+            w.writerow([g, m, t, pid, ptxt, smp, parent or "", created, resp, ";".join(sorted(n for n in names_by_gen.get(g, []) if n in per_model))])
             n_resp += 1
     conn.close()
 
     manifest = {"version": a.version, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "labeler_version": LABELER_VERSION, "pypi_snapshot": sid, "names": len(rows), "responses": n_resp,
-                "access": "Chỉ cấp riêng cho nhà nghiên cứu theo yêu cầu; có tên bịa chưa ai đăng ký. Không công bố công khai.",
+                "labeler_version": labeler, "pypi_snapshot": sid, "names": len(rows), "responses": n_resp,
+                "access": ("Provided to researchers on request only; contains unregistered hallucinated names. Do not redistribute or publish."
+                           if scoped else "Chỉ cấp riêng cho nhà nghiên cứu theo yêu cầu; có tên bịa chưa ai đăng ký. Không công bố công khai."),
                 "files": {p.name: {"sha256": _sha(p), "bytes": p.stat().st_size} for p in (name_file, resp_file)}}
     (out / "MANIFEST.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
