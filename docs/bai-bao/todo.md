@@ -5,7 +5,7 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 
 ## Chờ tác giả quyết định
 
-- [ ] Khai báo dùng AI (C1): AI đã dùng cho những việc gì (rà soát nhãn, viết mã, chạy mô hình, soạn bài, dịch...). Câu khai báo do tác giả duyệt; xem ICISN có quy định riêng không. Bài đang sát 10 trang, câu này phải lấy chỗ từ đoạn khác.
+- [x] Khai báo dùng AI (C1), 12/12: tác giả chọn khai rà soát nhãn, soạn và dịch bài (mục "Use of AI tools" trong credits). Chưa khai việc AI viết mã và chạy thí nghiệm mô hình; nếu phản biện hỏi thì cân nhắc bổ sung.
 - [ ] Mã nguồn (C2): có công bố không, ở đâu (GitHub công khai, hay cấp theo yêu cầu).
 - [ ] Tên thầy viết "Duc Tho Mai" hay "Duc-Tho Mai" (hồ sơ ORCID của thầy có gạch nối).
 - [ ] ORCID của Van Hieu Nguyen, để khai khi nộp bài.
