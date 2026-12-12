@@ -27,6 +27,26 @@ FLOWS = ["smoke", "pilot-new-main", "pilot-mimo", "mistral32-full", "qwen36-full
          "persistence-v3", "persistence-mimo", "metadata-history", "detector-data"]
 SKIP_TESTS = {"tests/test_overleaf_script.py"}
 DOCS = Path(__file__).with_name("release_docs")
+# Nguồn mốc dữ liệu (tóm tắt tiếng Anh của ghi chú trong configs/cutoffs.toml, kiểm 30/11/2026).
+UB = "not disclosed; release date of {} used as an upper bound"
+SOURCES = {
+    "mistral-small-32-24b-deepinfra": "official: SYSTEM_PROMPT.txt of mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "mistral-small-24b-2501-deepinfra": "official: system prompt in the model card of mistralai/Mistral-Small-24B-Instruct-2501",
+    "nemotron35-super-deepinfra": "official: model card of nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 (data to December 2025)",
+    "nemotron3-super-deepinfra": "official: model card of nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 (pre-training cutoff June 2025)",
+    "qwen36-35b-a3b-deepinfra": UB.format("Qwen/Qwen3.6-35B-A3B"),
+    "qwen35-35b-a3b-deepinfra": UB.format("Qwen/Qwen3.5-35B-A3B"),
+    "qwen35-4b-kali": UB.format("Qwen/Qwen3.5-4B"),
+    "qwen3-30b-a3b-deepinfra": "not disclosed by Alibaba; OpenRouter API knowledge_cutoff of qwen/qwen3-30b-a3b",
+    "deepseek-v3-deepinfra": "not disclosed by DeepSeek; OpenRouter API knowledge_cutoff of deepseek/deepseek-chat",
+    "deepseek-v31-deepinfra": "not disclosed by DeepSeek; OpenRouter (2025-03-31) and Digit (07/2025) disagree; the later date is used",
+    "deepseek-v32-deepinfra": "not disclosed by DeepSeek; OpenRouter value for V3.2-Exp (same base model)",
+    "deepseek-v4-flash-deepinfra": "not disclosed by DeepSeek; DataLearner value for DeepSeek-V4-Flash-Base",
+    "deepseek-v4-flash-0731-deepinfra": "fine-tune of V4 Flash on the same base (DataLearner value for DeepSeek-V4-Flash-Base)",
+    "deepseek-v41-flash-deepinfra": UB.format("the first DeepSeek V4.1 Flash weights"),
+    "mimo-v26-pro-deepinfra": UB.format("XiaomiMiMo/MiMo-V2.6-Pro-RL"),
+    "mimo-v25-pro-deepinfra": UB.format("XiaomiMiMo/MiMo-V2.5-Pro"),
+}
 
 
 def git_files(root: Path) -> list[str]:
@@ -65,17 +85,19 @@ def filter_cutoffs(text: str) -> str:
 
 
 def sanitize_model(text: str) -> str:
-    return re.sub(r'base_url = "http://[0-9.]+:11434"', 'base_url = "http://localhost:11434"', text)
+    text = re.sub(r'base_url = "http://[0-9.]+:11434"', 'base_url = "http://localhost:11434"', text)
+    text = text.replace("trên máy kali (Tailscale)", "trên máy cục bộ").replace("trên máy kali", "trên máy cục bộ")
+    return text.replace("trên kali (", "trên máy cục bộ (")
 
 
 def cutoffs_csv(toml_text: str) -> str:
     data = tomllib.loads(toml_text)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["model", "cutoff", "cutoff_kind", "cutoff_bound", "released", "source_url"])
+    w.writerow(["model", "cutoff", "cutoff_kind", "cutoff_bound", "released", "source", "source_url"])
     for k, v in data.items():
         url = " ".join(re.findall(r"https?://\S+", v.get("note", "")))
-        w.writerow([k, v.get("date", ""), v.get("kind", ""), v.get("bound", "exact"), v.get("released", ""), url])
+        w.writerow([k, v.get("date", ""), v.get("kind", ""), v.get("bound", "exact"), v.get("released", ""), SOURCES[k], url])
     return buf.getvalue()
 
 
