@@ -12,7 +12,7 @@ to read them statically. Do not register any hallucinated name you obtain from i
 ```bash
 uv sync --all-extras          # Python >= 3.11; core pipeline uses only the standard library
 uv run pytest
-uv run python -m slopcollect run flows/smoke.toml   # whole pipeline with a fake model, no network
+uv run python -m slopcollect run flows/smoke.toml   # whole pipeline with a fake model (downloads the prompt set, queries PyPI)
 ```
 
 API models read the key from `DEEPINFRA_API_KEY` or `~/.config/deepinfra/api_key` (see `configs/models/*.toml`).
