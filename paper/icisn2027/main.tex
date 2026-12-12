@@ -199,7 +199,7 @@ The provenance rule is evaded in no repeated question for any of the five models
 
 \section{Ethics, Limitations and Conclusion}
 
-\paragraph{Ethics.} We did not register any name, did not install or run any reviewed package, and do not publish the list of unregistered hallucinated names; the dataset is released to researchers on request, and the names that are registered can be shared openly.
+\paragraph{Ethics.} We did not register any name, did not install or run any reviewed package, and do not publish the list of unregistered hallucinated names; the dataset and code are available to researchers on request, and the names that are registered can be shared openly.
 
 \paragraph{Limitations.} The study covers Python, PyPI, one question set and one inference provider. Several cutoffs are community estimates or release-date upper bounds, which is conservative, but an official cutoff may be too early (Mistral Small 3.2), which inflates late-registration labels and false positives. Labels capture only empty registrations: a squat with working code not on a malicious-package list would be labeled genuine. Label review relied on LLM-based reviewers, and the third check was largely filled by an LLM agent, with human adjudication of contested names and no independent second human annotator. The two snapshots are 18 days apart, so the registration counts are lower bounds. Detection results rest on simulated attacks, without a published detector as baseline, and on 28 real squats labeled with the same timing evidence; the watch-list estimate assumes the defender has the attacker's questions, and a genuine project that later adopts a hallucinated name is also flagged.
 

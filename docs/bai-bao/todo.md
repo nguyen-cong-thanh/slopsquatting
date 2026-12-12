@@ -6,10 +6,10 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 ## Chờ tác giả quyết định
 
 - [x] Khai báo dùng AI (C1), 12/12: tác giả chọn khai rà soát nhãn, soạn và dịch bài (mục "Use of AI tools" trong credits). Chưa khai việc AI viết mã và chạy thí nghiệm mô hình; nếu phản biện hỏi thì cân nhắc bổ sung.
-- [ ] Mã nguồn (C2): có công bố không, ở đâu (GitHub công khai, hay cấp theo yêu cầu).
-- [ ] Tên thầy viết "Duc Tho Mai" hay "Duc-Tho Mai" (hồ sơ ORCID của thầy có gạch nối).
+- [x] Mã nguồn (C2), 12/12: mã và dữ liệu chỉ cấp khi có người xin. Gói sẵn ở `data/release/icisn2027-20261212/` (tạo lại bằng `scripts/make_release_bundle.py`); bài đã sửa câu Đạo đức: "the dataset and code are available to researchers on request".
+- [x] Tên thầy: giữ "Duc Tho Mai" (12/12).
 - [ ] ORCID của Van Hieu Nguyen, để khai khi nộp bài.
-- [ ] Báo cho PyPI (responsible disclosure) trước khi nộp hay không; phản biện mù có hỏi. Bài hiện không có câu nào về việc này.
+- [ ] Báo PyPI (12/12 tác giả đồng ý): thư và tệp đính kèm đã soạn ở [bao-pypi.md](bao-pypi.md); tác giả tự gửi. Gửi xong thì thêm vào mục Đạo đức câu "We shared the high-risk unregistered names with the PyPI security team before submission."
 
 ## Phản biện mù toàn bài, 12/12
 
