@@ -12,7 +12,8 @@ giả miễn phí, mua sao/lượt tải, bắt chước một gói thật, đă
 
 Mỗi dòng là một cặp (gói, model gợi ý). Âm: gói thật model đó gợi ý (metadata thật). Dương: tên bịa model đó gợi ý,
 giả định kẻ tấn công đăng ký sau khi model phát hành (không thể biết tên trước), metadata của một gói mới thật.
-Ngưỡng: báo nhầm 1% cặp gói thật ở tập test (như Bảng 3).
+Ngưỡng: báo nhầm 1% cặp gói thật ở tập validation (tách từ train theo nhóm tên, slopcollect.detect.data.with_validation);
+tập test chỉ để đo, báo nhầm trên test là số đo được chứ không đặt trước.
 
   .venv/bin/python -m slopcollect.detect.timeaware --dataset data/exports/detector-20261130/dataset.pkl \
       --pypi data/exports/timeaware/pypi_names.txt.gz --out data/exports/timeaware
@@ -38,7 +39,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 
 from slopcollect.detect import attack as atk
-from slopcollect.detect.data import META_COLS, MODELS, SHORT, Dataset, _bucket
+from slopcollect.detect.data import META_COLS, MODELS, SHORT, Dataset, _bucket, with_validation
 from slopcollect.detect.models import AGE_COLS, NAME_COLS, NameFeaturizer, auc, rate, threshold_at_fpr
 
 log = logging.getLogger("slopdetect")
@@ -231,6 +232,19 @@ def pairs(ctx: Ctx, split: str, profiles: pd.DataFrame, rng: np.random.Generator
     return pd.concat(parts)
 
 
+def real_pairs(ctx: Ctx, split: str, models: tuple[str, ...] = MODELS) -> pd.DataFrame:
+    """Chỉ các cặp âm (gói thật, model gợi ý) của một tập: dùng để chọn ngưỡng trên validation."""
+    n = ctx.ds.names
+    parts = []
+    for m in models:
+        real = n[(n.label == "real") & n.age_days.notna() & (n[f"n_{SHORT[m]}"] > 0) & (n.split == split)]
+        d = ctx.names(list(real.index)).join(real[META_COLS])
+        ctx.add_time(d, m)
+        d["y"] = 0
+        parts += [d]
+    return pd.concat(parts)
+
+
 # --------------------------------------------------------------------------------------------- mẫu tấn công
 
 def mimic(P: pd.DataFrame, real: pd.DataFrame, budget: np.ndarray, costs: atk.Costs, rng: np.random.Generator) -> pd.DataFrame:
@@ -358,10 +372,11 @@ def attack_scores(mdl, ctx: Ctx, m: str, cand: list[str], base: pd.DataFrame, re
 # --------------------------------------------------------------------------------------------- chạy
 
 def name_only(ctx: Ctx) -> dict:
-    """Tầng 1 (tên chưa có trên PyPI): tên bịa với tên thật, cùng cách chia và ngưỡng như Bảng 3."""
+    """Tầng 1 (tên chưa có trên PyPI): tên bịa với tên thật, cùng cách chia và ngưỡng như Bảng 3 (ngưỡng trên validation)."""
     n = ctx.ds.names[ctx.ds.names.label.isin(["real", "hallucinated_absent", "registered_hallucination"])]
-    tr, te = n[n.split == "train"], n[n.split == "test"]
-    Xtr, Xte = ctx.names(list(tr.index)), ctx.names(list(te.index))
+    tr, va, te = n[n.split == "train"], n[n.split == "val"], n[n.split == "test"]
+    Xtr, Xva, Xte = ctx.names(list(tr.index)), ctx.names(list(va.index)), ctx.names(list(te.index))
+    Xva = Xva.assign(**{NAME_LR: ctx.ns._score(ctx.ns.full, list(va.index))})
     Xte = Xte.assign(**{NAME_LR: ctx.ns._score(ctx.ns.full, list(te.index))})
     out = {}
     cands = {"n-gram ký tự + LR": None, "đặc trưng tay + điểm n-gram (GB)": NAME_COLS + [NAME_LR]}
@@ -370,13 +385,15 @@ def name_only(ctx: Ctx) -> dict:
         cands["chỉ LM (GB)"] = LM_COLS
     for k, cols in cands.items():
         if cols is None:
-            s = Xte[NAME_LR].values
+            s, s_va = Xte[NAME_LR].values, Xva[NAME_LR].values
         else:
             ok = tr.label.isin(["real", "hallucinated_absent"]).values
-            s = GB(k, cols).fit(Xtr[ok], tr["y"].values[ok]).score(Xte)
+            gb = GB(k, cols).fit(Xtr[ok], tr["y"].values[ok])
+            s, s_va = gb.score(Xte), gb.score(Xva)
         neg, pos = s[te.y.values == 0], s[te.y.values == 1]
-        thr = threshold_at_fpr(neg)
-        out[k] = {"auc": _r(auc(neg, pos)), "tpr": _r(rate(pos, thr)), "test_real": int(len(neg)), "test_hallucinated": int(len(pos))}
+        thr = threshold_at_fpr(s_va[va.y.values == 0])
+        out[k] = {"auc": _r(auc(neg, pos)), "tpr": _r(rate(pos, thr)), "fpr": _r(rate(neg, thr)),
+                  "val_real": int((va.y == 0).sum()), "test_real": int(len(neg)), "test_hallucinated": int(len(pos))}
     return out
 
 
@@ -392,6 +409,7 @@ def run(ds: Dataset, nf: NameFeaturizer, cutoffs_path: str, seed: int = 7, k_aug
     prof_tr = prof[[_bucket(x, "prof") < 0.5 for x in prof.index]]
     prof_te = prof[[_bucket(x, "prof") >= 0.5 for x in prof.index]]
     tr, te = pairs(ctx, "train", prof_tr, rng), pairs(ctx, "test", prof_te, rng)
+    va = real_pairs(ctx, "val")
     n = ds.names
     real_all = n[(n.label == "real") & n.age_days.notna()]
     desc_len_log = float(np.median(real_all["log_description_len"]))
@@ -415,6 +433,7 @@ def run(ds: Dataset, nf: NameFeaturizer, cutoffs_path: str, seed: int = 7, k_aug
 
     res: dict = {
         "rows": {"train": {"real": int((tr.y == 0).sum()), "simulated": int((tr.y == 1).sum()), "attack_aug": int(len(aug))},
+                 "val": {"real": int(len(va))},
                  "test": {"real": int((te.y == 0).sum()), "simulated": int((te.y == 1).sum())}},
         "observed": {"names": int(len(obs)), "pairs": int(len(obs_df))},
         "cutoffs": {SHORT.get(m, m): str(cut[m].date()) for m in MODELS},
@@ -431,7 +450,7 @@ def run(ds: Dataset, nf: NameFeaturizer, cutoffs_path: str, seed: int = 7, k_aug
         s = d.score(te)
         neg, pos = s[te.y.values == 0], s[te.y.values == 1]
         thr = getattr(d, "fixed_threshold", None)
-        thr = threshold_at_fpr(neg) if thr is None else thr
+        thr = threshold_at_fpr(d.score(va)) if thr is None else thr
         r = {"auc": _r(auc(neg, pos)), "tpr": _r(rate(pos, thr)), "fpr_llm_real": _r(rate(neg, thr)),
              "fpr_llm_real_by_model": {SHORT[m]: _r(rate(s[(te.y.values == 0) & (te.model.values == m)], thr)) for m in MODELS},
              "tpr_by_model": {SHORT[m]: _r(rate(s[(te.y.values == 1) & (te.model.values == m)], thr)) for m in MODELS}}
@@ -491,16 +510,17 @@ def to_md(res: dict) -> str:
          f"Mốc dữ liệu: {res['cutoffs']}; ngày phát hành: {res['released']}. Cặp (gói, model gợi ý): {res['rows']}.",
          f"Gói thật (test) lên PyPI sau mốc > {RULE_MARGIN} ngày của model đã gợi ý: {res['real_after_cutoff']}. "
          f"Tên bịa đã có người đăng ký thật: {res['observed']}.\n",
-         "Ngưỡng: báo nhầm 1% cặp gói thật ở tập test (luật: ngưỡng cố định). Báo nhầm gói mới / ngẫu nhiên: coi như được từng model gợi ý, lấy trung bình.\n",
+         "Ngưỡng: báo nhầm 1% cặp gói thật ở tập validation (luật: ngưỡng cố định); cột báo nhầm là số đo trên tập test. "
+         "Báo nhầm gói mới / ngẫu nhiên: coi như được từng model gợi ý, lấy trung bình.\n",
          "| Bộ phát hiện | AUC | Phát hiện | Báo nhầm gói thật LLM gợi ý (theo model) | Báo nhầm gói mới | Báo nhầm gói ngẫu nhiên | Tên bịa đã đăng ký thật |",
          "|---|---|---|---|---|---|---|"]
     for k, r in res["detectors"].items():
         L.append(f"| {k} | {r['auc']} | {r['tpr']} | {r['fpr_llm_real']} {r['fpr_llm_real_by_model']} | {r['fpr_new_pkgs']} | {r['fpr_random_pypi']} | {r['observed_flagged']} |")
     L.append("\n## Chỉ dùng tên (tầng 1: tên chưa có trên PyPI)\n")
-    L.append("| Mô hình | AUC | Phát hiện @1% báo nhầm | Tên thật test | Tên bịa test |")
-    L.append("|---|---|---|---|---|")
+    L.append("| Mô hình | AUC | Phát hiện (ngưỡng 1% trên validation) | Báo nhầm test | Tên thật validation | Tên thật test | Tên bịa test |")
+    L.append("|---|---|---|---|---|---|---|")
     for k, r in res.get("name_only", {}).items():
-        L.append(f"| {k} | {r['auc']} | {r['tpr']} | {r['test_real']} | {r['test_hallucinated']} |")
+        L.append(f"| {k} | {r['auc']} | {r['tpr']} | {r['fpr']} | {r['val_real']} | {r['test_real']} | {r['test_hallucinated']} |")
     a = res["attack"]
     L.append(f"\n## Tấn công (tỷ lệ né)\n\nTỷ lệ tên còn được gợi ý ở phiên bản khác: {a['persistence']}.\n")
     for name, curves in a["by_detector"].items():
@@ -550,12 +570,12 @@ def save_name_features(ds: Dataset, nf: NameFeaturizer, folder: str) -> None:
 def load_dataset(path: str) -> Dataset:
     p = Path(path)
     if p.is_file():
-        return pickle.loads(p.read_bytes())
+        return with_validation(pickle.loads(p.read_bytes()))
     meta = json.loads((p / "meta.json").read_text(encoding="utf-8"))
     from datetime import datetime
 
     parts = {k: pd.read_parquet(p / f"{k}.parquet") for k in PARTS}
-    return Dataset(**parts, snapshot_id=meta["snapshot_id"], now=datetime.fromisoformat(meta["now"]))
+    return with_validation(Dataset(**parts, snapshot_id=meta["snapshot_id"], now=datetime.fromisoformat(meta["now"])))
 
 
 def main() -> None:

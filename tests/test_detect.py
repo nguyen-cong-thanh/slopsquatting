@@ -65,3 +65,25 @@ def test_augment_keeps_cutoff_feature_and_ages():
     assert len(aug) == 8 and (aug[CUT_COL] == 500.0).all() and (aug["y"] == 1).all()
     assert (aug["age_days"] >= 10.0).all() and set(np.unique(aug["age_days"] - 10.0)) <= {0.0, 30.0, 90.0, 365.0}
     assert (aug["source_repo_verified"] == 1).all()
+
+
+def test_with_validation_splits_train_by_cluster_and_keeps_test():
+    from slopcollect.detect.data import Dataset, cluster_key, with_validation
+
+    base = [f"{chr(97 + i // 26)}{chr(97 + i % 26)}lib" for i in range(400)]  # cluster_key bỏ chữ số, nên dùng chữ cái
+    idx = [f"{b}{s}" for b in base for s in ("", "-py")]  # mỗi nhóm có hai biến thể
+    split = ["test" if i % 4 == 0 else "train" for i in range(400) for _ in range(2)]
+    names = pd.DataFrame({"split": split, "cluster": [cluster_key(n) for n in idx]}, index=idx)
+    ds = Dataset(names=names, new_pkgs=None, random_pkgs=None, variants=None, snapshot_id="s", now=None)
+    test_before = set(names.index[names.split == "test"])
+
+    with_validation(ds)
+    n = ds.names
+    assert set(n.index[n.split == "test"]) == test_before
+    val, train = n[n.split == "val"], n[n.split == "train"]
+    assert 0.1 < len(val) / (len(val) + len(train)) < 0.3
+    assert not set(val.cluster) & set(train.cluster)  # cùng nhóm không nằm ở hai tập
+
+    before = n.split.copy()
+    with_validation(ds)  # chạy lại không đổi
+    assert (ds.names.split == before).all()

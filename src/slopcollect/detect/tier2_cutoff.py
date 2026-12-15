@@ -4,7 +4,7 @@ Mỗi dòng là một cặp (gói, model gợi ý): một gói có thể ra đ�
 model khác. Đặc trưng reg_minus_cutoff_days = ngày đăng ký - mốc của model (dương: ra đời sau mốc).
 
 Âm: gói thật model đó gợi ý (metadata thật). Dương: tên bịa model đó gợi ý, giả định kẻ tấn công đăng ký với
-metadata của một gói mới thật (như tier2 trong __main__). Ngưỡng ở mức báo nhầm 1% gói thật (tập test).
+metadata của một gói mới thật (như tier2 trong __main__). Ngưỡng ở mức báo nhầm 1% gói thật trên tập validation (tách từ train).
 
 Tấn công:
   - đăng ký mới rồi chờ (như trước): ngày đăng ký không đổi, nên đặc trưng mốc không đổi khi chờ;
@@ -150,21 +150,23 @@ def run(ds: Dataset, nf: NameFeaturizer, costs: atk.Costs, cutoffs: dict[str, pd
     prof_te = prof[[_bucket(x, "prof") >= 0.5 for x in prof.index]]
     use = [m for m in MODELS if m in cutoffs]
 
-    def rows(split: str, profiles: pd.DataFrame, s: int) -> pd.DataFrame:
+    def rows(split: str, profiles: pd.DataFrame | None, s: int) -> pd.DataFrame:
+        """profiles=None: chỉ các cặp âm (tập validation chỉ dùng để chọn ngưỡng)."""
         parts = []
         for i, m in enumerate(use):
             col = f"n_{SHORT[m]}"
             real = n[(n.label == "real") & n.age_days.notna() & (n[col] > 0) & (n.split == split)]
-            hall = n[(n.label == "hallucinated_absent") & (n[col] > 0) & (n.split == split)]
-            neg = nf.frame(list(real.index)).join(real[META_COLS])
-            pos = nf.frame(list(hall.index)).join(_assign(list(hall.index), profiles, s + 17 * i))
-            for d, y in ((neg, 0), (pos, 1)):
+            groups = [(nf.frame(list(real.index)).join(real[META_COLS]), 0)]
+            if profiles is not None:
+                hall = n[(n.label == "hallucinated_absent") & (n[col] > 0) & (n.split == split)]
+                groups.append((nf.frame(list(hall.index)).join(_assign(list(hall.index), profiles, s + 17 * i)), 1))
+            for d, y in groups:
                 d[CUT_COL] = _cut_feature(d["age_days"], now, cutoffs[m])
                 d["y"], d["model"] = y, m
-            parts += [neg, pos]
+                parts.append(d)
         return pd.concat(parts)
 
-    tr, te = rows("train", prof_tr, seed), rows("test", prof_te, seed + 1)
+    tr, te, va = rows("train", prof_tr, seed), rows("test", prof_te, seed + 1), rows("val", None, seed)
     desc_len_log = float(np.median(n[(n.label == "real") & n.age_days.notna()]["log_description_len"]))
     if adversarial:
         aug = augment(tr[tr.y == 1], costs, desc_len_log, k, seed + 2)
@@ -173,6 +175,7 @@ def run(ds: Dataset, nf: NameFeaturizer, costs: atk.Costs, cutoffs: dict[str, pd
     res: dict = {
         "adversarial": adversarial,
         "rows": {"train": {"real": int((tr.y == 0).sum()), "simulated": int((tr.y == 1).sum())},
+                 "val": {"real": int(len(va))},
                  "test": {"real": int((te.y == 0).sum()), "simulated": int((te.y == 1).sum())}},
         "cutoffs": {SHORT[m]: str(cutoffs[m].date()) for m in use},
         "real_after_cutoff_share": {SHORT[m]: _r((te[(te.model == m) & (te.y == 0)][CUT_COL] > 0).mean()) for m in use},
@@ -184,7 +187,7 @@ def run(ds: Dataset, nf: NameFeaturizer, costs: atk.Costs, cutoffs: dict[str, pd
         s = mdl.score(te)
         neg, pos = s[te.y.values == 0], s[te.y.values == 1]
         thr = getattr(mdl, "fixed_threshold", None)
-        thr = threshold_at_fpr(neg) if thr is None else thr
+        thr = threshold_at_fpr(mdl.score(va)) if thr is None else thr
         r = {"auc": _r(auc(neg, pos)), "tpr_at_1pct_fpr": _r(rate(pos, thr)), "fpr_llm_real": _r(rate(neg, thr)),
              "fpr_llm_real_by_model": {SHORT[m]: _r(rate(s[(te.y.values == 0) & (te.model.values == m)], thr)) for m in use}}
         # Báo nhầm trên gói thật không do LLM gợi ý: coi như được từng model gợi ý, lấy trung bình.
@@ -254,7 +257,8 @@ def to_md(res: dict) -> str:
     short = list(res["cutoffs"])
     title = "Tầng 2 với đặc trưng mốc dữ liệu" + (", huấn luyện có mẫu tấn công" if res.get("adversarial") else "")
     L = [f"\n## {title} (ngày đăng ký so với mốc của model đã gợi ý)\n",
-         f"Mốc: {res['cutoffs']}. Mỗi dòng là một cặp (gói, model gợi ý). Train {res['rows']['train']}, test {res['rows']['test']}.",
+         f"Mốc: {res['cutoffs']}. Mỗi dòng là một cặp (gói, model gợi ý). Train {res['rows']['train']}, validation (chọn ngưỡng) "
+         f"{res['rows']['val']}, test {res['rows']['test']}.",
          f"Tỷ lệ gói thật (test) ra đời sau mốc của model đã gợi ý nó: {res['real_after_cutoff_share']}.\n",
          "| Mô hình | AUC | Phát hiện | Báo nhầm gói thật LLM gợi ý (theo model) | Báo nhầm gói mới | Báo nhầm gói ngẫu nhiên | Phát hiện theo model |",
          "|---|---|---|---|---|---|---|"]

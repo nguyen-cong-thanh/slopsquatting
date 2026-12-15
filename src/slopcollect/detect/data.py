@@ -63,6 +63,9 @@ def _days(ts: str | None, now: datetime) -> float:
     return (now - t).total_seconds() / 86400
 
 
+VAL_SHARE = 0.2  # phần tập train (theo nhóm tên) tách ra làm tập validation để chọn ngưỡng
+
+
 @dataclass
 class Dataset:
     names: pd.DataFrame        # tên do LLM gợi ý: real / hallucinated / ..., có cột split
@@ -71,6 +74,19 @@ class Dataset:
     variants: pd.DataFrame     # (selection, prompt, model, sample, variant name) từ các lần hỏi lại
     snapshot_id: str
     now: datetime
+
+
+def with_validation(ds: Dataset, share: float = VAL_SHARE, seed: str = "split-v1-val") -> Dataset:
+    """Tách tập validation khỏi tập train theo nhóm tên gần giống. Ngưỡng của bộ phát hiện học được chọn ở đây, không chọn
+    trên tập test (tránh rò rỉ); tập test giữ nguyên. Chạy lại không đổi gì, nên áp được cả cho dữ liệu đã lưu."""
+    n = ds.names
+    if (n["split"] == "val").any():
+        return ds
+    pick = pd.Series([_bucket(c, seed) < share for c in n["cluster"]], index=n.index)
+    n = n.copy()
+    n.loc[(n["split"] == "train") & pick, "split"] = "val"
+    ds.names = n
+    return ds
 
 
 def metadata_frame(conn: sqlite3.Connection, names: list[str], now: datetime) -> pd.DataFrame:
@@ -174,7 +190,7 @@ def load(db: str, *, seed: str = "split-v1", test_share: float = 0.25, negatives
     random_pkgs = random_pkgs[~random_pkgs.index.isin(names.index)]
     new_pkgs = new_pkgs[~new_pkgs.index.isin(names.index)]
     conn.close()
-    return Dataset(names=names, new_pkgs=new_pkgs, random_pkgs=random_pkgs, variants=variants, snapshot_id=sid, now=now)
+    return with_validation(Dataset(names=names, new_pkgs=new_pkgs, random_pkgs=random_pkgs, variants=variants, snapshot_id=sid, now=now))
 
 
 def describe(ds: Dataset) -> dict:

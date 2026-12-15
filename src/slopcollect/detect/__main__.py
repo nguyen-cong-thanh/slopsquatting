@@ -21,7 +21,7 @@ try:  # chỉ cần khi chạy phần mốc dữ liệu cũ (không có --no-cut
     from slopcollect.detect import tier2_cutoff
 except ImportError:
     tier2_cutoff = None
-from slopcollect.detect.data import META_COLS, MODELS, SHORT, Dataset, _bucket, describe, load
+from slopcollect.detect.data import META_COLS, MODELS, SHORT, Dataset, _bucket, describe, load, with_validation
 from slopcollect.detect.models import NameFeaturizer, auc, name_only_models, rate, threshold_at_fpr, tier2_models
 
 log = logging.getLogger("slopdetect")
@@ -48,12 +48,13 @@ def name_only(ds: Dataset, nf: NameFeaturizer) -> dict:
     X = feats.join(n[["y", "split", "n_models", *[f"n_{a}" for a in short]]])
     res: dict = {}
     for m in name_only_models():
-        tr, te = X[X.split == "train"], X[X.split == "test"]
+        tr, va, te = X[X.split == "train"], X[X.split == "val"], X[X.split == "test"]
         m.fit(tr, tr["y"].values)
         s = m.score(te)
         neg, pos = s[te.y.values == 0], s[te.y.values == 1]
-        thr = threshold_at_fpr(neg)
-        r = {"auc": _r(auc(neg, pos)), "tpr_at_1pct_fpr": _r(rate(pos, thr)), "test_real": int(len(neg)), "test_hallucinated": int(len(pos))}
+        thr = threshold_at_fpr(m.score(va)[va.y.values == 0])  # ngưỡng chọn trên validation, không chọn trên test
+        r = {"auc": _r(auc(neg, pos)), "tpr_at_1pct_fpr": _r(rate(pos, thr)), "fpr_test": _r(rate(neg, thr)),
+             "val_real": int((va.y == 0).sum()), "test_real": int(len(neg)), "test_hallucinated": int(len(pos))}
         # Báo nhầm trên tên gói thật không do LLM gợi ý.
         for key, df in (("fpr_new_pkgs", ds.new_pkgs[ds.new_pkgs.half == "eval"]), ("fpr_random_pypi", ds.random_pkgs)):
             r[key] = _r(rate(m.score(nf.frame(list(df.index))), thr))
@@ -66,12 +67,16 @@ def name_only(ds: Dataset, nf: NameFeaturizer) -> dict:
             tr_ab = tr[in_src & (tr[f"n_{b}"] == 0)]
             src_te = sum(te[f"n_{a}"] > 0 for a in src) > 0
             te_ab = te[(te[f"n_{b}"] > 0) & ((te.y == 0) | ~src_te)]
+            src_va = sum(va[f"n_{a}"] > 0 for a in src) > 0
+            va_ab = va[(va[f"n_{b}"] > 0) & ((va.y == 0) | ~src_va)]
             mm = type(m)(m.name, m.kind, m.features).fit(tr_ab, tr_ab["y"].values)
             s2 = mm.score(te_ab)
             n2, p2 = s2[te_ab.y.values == 0], s2[te_ab.y.values == 1]
+            thr2 = threshold_at_fpr(mm.score(va_ab)[va_ab.y.values == 0])
             key = f"{'+'.join(src) if len(src) == 1 else 'others'}->{b}"
-            r["cross"][key] = {"auc": _r(auc(n2, p2)), "tpr_at_1pct_fpr": _r(rate(p2, threshold_at_fpr(n2))),
-                               "train": int(len(tr_ab)), "test_real": int(len(n2)), "test_hallucinated": int(len(p2))}
+            r["cross"][key] = {"auc": _r(auc(n2, p2)), "tpr_at_1pct_fpr": _r(rate(p2, thr2)), "fpr_test": _r(rate(n2, thr2)),
+                               "train": int(len(tr_ab)), "val_real": int((va_ab.y == 0).sum()),
+                               "test_real": int(len(n2)), "test_hallucinated": int(len(p2))}
         # Tên bịa nhiều LLM cùng gợi ý (đích tốt nhất của kẻ tấn công): bộ phát hiện bắt được bao nhiêu.
         hs = s[te.y.values == 1]
         k = te.loc[te.y == 1, "n_models"].clip(upper=len(short)).values
@@ -103,7 +108,8 @@ def shared_names(ds: Dataset, nf: NameFeaturizer) -> dict:
 
 def tier2(ds: Dataset, nf: NameFeaturizer, seed: int = 7) -> dict:
     """Tầng 2: gói có trên PyPI. Âm: gói thật LLM gợi ý (metadata thật). Dương: tên bịa, giả định kẻ tấn công vừa
-    đăng ký, metadata lấy từ một gói mới thật (mô phỏng). Ngưỡng đặt ở mức báo nhầm 1% gói thật LLM gợi ý (test)."""
+    đăng ký, metadata lấy từ một gói mới thật (mô phỏng). Ngưỡng đặt ở mức báo nhầm 1% gói thật LLM gợi ý trên validation
+    (tách từ train); tập test chỉ để đo."""
     n = ds.names
     prof = ds.new_pkgs[ds.new_pkgs.half == "profile"]
     prof_tr = prof[[_bucket(x, "prof") < 0.5 for x in prof.index]]
@@ -112,6 +118,8 @@ def tier2(ds: Dataset, nf: NameFeaturizer, seed: int = 7) -> dict:
     real = n[(n.label == "real") & n.age_days.notna()]
     hall = n[n.label == "hallucinated_absent"]
     observed = n[(n.label == "registered_hallucination") & n.age_days.notna()]
+    val_real = real[real.split == "val"]
+    val_X = nf.frame(list(val_real.index)).join(val_real[META_COLS])
 
     def build(split: str, profiles: pd.DataFrame, s: int) -> pd.DataFrame:
         r = real[real.split == split]
@@ -128,16 +136,18 @@ def tier2(ds: Dataset, nf: NameFeaturizer, seed: int = 7) -> dict:
         "observed": nf.frame(list(observed.index)).join(observed[META_COLS]),
     }
     res: dict = {"train": {"real": int((tr.y == 0).sum()), "simulated": int((tr.y == 1).sum())},
+                 "val": {"real": int(len(val_X))},
                  "test": {"real": int((te.y == 0).sum()), "simulated": int((te.y == 1).sum())},
                  "observed_registered_hallucinations": int(len(sets["observed"]))}
     for m in tier2_models():
         m.fit(tr, tr["y"].values)
         s = m.score(te)
         neg, pos = s[te.y.values == 0], s[te.y.values == 1]
-        thr = threshold_at_fpr(neg)
+        thr = threshold_at_fpr(m.score(val_X))
         res[m.name] = {
             "auc": _r(auc(neg, pos)),
             "tpr_at_1pct_fpr": _r(rate(pos, thr)),
+            "fpr_test": _r(rate(neg, thr)),
             "fpr_new_pkgs": _r(rate(m.score(sets["new_pkgs"]), thr)),
             "fpr_random_pypi": _r(rate(m.score(sets["random_pypi"]), thr)),
             "detect_observed": _r(rate(m.score(sets["observed"]), thr)) if len(sets["observed"]) else None,
@@ -180,7 +190,7 @@ def run_attack(ds: Dataset, nf: NameFeaturizer, t2: dict, names_res: dict, costs
 
 
 def _md(res: dict) -> str:
-    L = ["# Thử nghiệm bộ phát hiện và tấn công (sơ bộ)\n", f"Snapshot PyPI `{res['data']['snapshot_id']}`. Ngưỡng của mọi mô hình: báo nhầm 1% tên thật do LLM gợi ý (tập test).\n"]
+    L = ["# Thử nghiệm bộ phát hiện và tấn công (sơ bộ)\n", f"Snapshot PyPI `{res['data']['snapshot_id']}`. Ngưỡng của mọi mô hình: báo nhầm 1% tên thật do LLM gợi ý trên tập validation (tách từ train); báo nhầm trên test là số đo được.\n"]
     L.append("## Dữ liệu\n\n```json\n" + json.dumps(res["data"], ensure_ascii=False, indent=2) + "\n```\n")
     L.append("## Tên bịa chưa có trên PyPI, theo số LLM cùng gợi ý\n")
     L.append("| Số LLM | Số tên | Đăng ký được | Mọi token là tên gói có thật | Trung vị số câu hỏi | Trung vị độ dài |")
@@ -188,10 +198,10 @@ def _md(res: dict) -> str:
     for k, x in res["shared_names"].items():
         L.append(f"| {k} | {x['names']} | {x['registrable']} | {x['module_path_like']} | {x['median_prompts']} | {x['len_median']} |")
     L.append("\n## Chỉ dùng tên: tên bịa và tên thật\n")
-    L.append("| Mô hình | AUC | Phát hiện @1% báo nhầm | Báo nhầm gói mới | Báo nhầm gói ngẫu nhiên |")
-    L.append("|---|---|---|---|---|")
+    L.append("| Mô hình | AUC | Phát hiện @1% báo nhầm (validation) | Báo nhầm test | Báo nhầm gói mới | Báo nhầm gói ngẫu nhiên |")
+    L.append("|---|---|---|---|---|---|")
     for k, r in res["name_only"].items():
-        L.append(f"| {k} | {r['auc']} | {r['tpr_at_1pct_fpr']} | {r['fpr_new_pkgs']} | {r['fpr_random_pypi']} |")
+        L.append(f"| {k} | {r['auc']} | {r['tpr_at_1pct_fpr']} | {r['fpr_test']} | {r['fpr_new_pkgs']} | {r['fpr_random_pypi']} |")
     L.append("\n### Kiểm thử chéo giữa các LLM (phát hiện @1% báo nhầm; others = huấn luyện trên mọi LLM trừ đích)\n")
     keys = list(next(iter(res["name_only"].values()))["cross"])
     L.append("| Mô hình | " + " | ".join(keys) + " |")
@@ -203,11 +213,11 @@ def _md(res: dict) -> str:
         L.append(f"- {k}: " + ", ".join(f"{i} LLM: {x['tpr_at_1pct_fpr']} (n={x['n']})" for i, x in r["by_n_models"].items()))
     t = res["tier2"]
     L.append(f"\n## Tầng 2: gói có trên PyPI\n\nTrain {t['train']}, test {t['test']}; tên bịa đã có người đăng ký (thật): {t['observed_registered_hallucinations']}.\n")
-    L.append("| Mô hình | AUC | Phát hiện @1% báo nhầm | Báo nhầm gói mới | Báo nhầm gói ngẫu nhiên | Bắt tên bịa đã đăng ký thật |")
-    L.append("|---|---|---|---|---|---|")
+    L.append("| Mô hình | AUC | Phát hiện @1% báo nhầm (validation) | Báo nhầm test | Báo nhầm gói mới | Báo nhầm gói ngẫu nhiên | Bắt tên bịa đã đăng ký thật |")
+    L.append("|---|---|---|---|---|---|---|")
     for k, r in t.items():
         if isinstance(r, dict) and "auc" in r:
-            L.append(f"| {k} | {r['auc']} | {r['tpr_at_1pct_fpr']} | {r['fpr_new_pkgs']} | {r['fpr_random_pypi']} | {r['detect_observed']} |")
+            L.append(f"| {k} | {r['auc']} | {r['tpr_at_1pct_fpr']} | {r['fpr_test']} | {r['fpr_new_pkgs']} | {r['fpr_random_pypi']} | {r['detect_observed']} |")
     a = res["attack"]
     L.append(f"\n## Tấn công sát thực tế\n\nBiến thể đăng ký được: {a['variants_registrable']}/{a['variants_total']}. Chi phí: {a['costs']}.\n")
     L.append("Tỷ lệ né = trung bình trên các câu hỏi đã chọn của tỷ lệ lần hỏi mà LLM gợi ý ít nhất một tên kẻ tấn công đã đăng ký và bộ phát hiện không cảnh báo. "
@@ -249,7 +259,7 @@ def main() -> None:
     else:
         cache = out / "dataset.pkl"
         if args.reuse and cache.exists():
-            ds = pickle.loads(cache.read_bytes())
+            ds = with_validation(pickle.loads(cache.read_bytes()))
         else:
             ds = load(args.db, negatives=tuple(x for x in args.negatives.split(",") if x))
             cache.write_bytes(pickle.dumps(ds))
