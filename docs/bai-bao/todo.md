@@ -15,14 +15,14 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 
 Bản góp ý: `Hieu_RevisedByTho.pdf`. Đối chiếu với bài ngày 16/12:
 
-- [ ] P0. Mô tả luật nguồn gốc là phát hiện **bất nhất về thời gian**, không chứng minh ý đồ xấu (dùng câu thầy đề xuất ở tóm tắt, đóng góp, kết luận).
-- [ ] P0. Phân biệt ba loại: tên ảo giác; đăng ký đáng ngờ (gói rỗng sau mốc, 32 tên); gói độc hại đã xác nhận (39 tên trong danh sách OSV/Datadog). Bỏ cách gọi "real squats" trong bài.
-- [ ] P0. Bỏ "100%" khỏi tóm tắt; ở Bảng 3 ghi rõ là đúng theo cách dựng, không phải bằng chứng.
-- [ ] P1. Recall kèm khoảng tin cậy: 25/28 = 89,3% (Wilson 95%: 72,8–96,3); chỉ ngày phát hành 8/28 (15,3–47,1); LR 2/28 (2,0–22,6). Thêm precision của luật trên các gói đã đăng ký (cần tính).
-- [ ] P1. Chọn ngưỡng trên validation: PR #2 của Hiếu làm đúng việc này (108 test đạt). Gộp PR thì phải chạy lại các bộ phát hiện học máy (Bảng 3, Hình 1, các số tỷ lệ lọt); luật nguồn gốc không đổi. Đặc trưng LM cần GPU (Colab).
-- [ ] P1. Độ nhạy theo loại mốc: trong 32 tên, 15 tên chắc chắn theo ngày phát hành, 17 tên dựa vào mốc **chính thức** (Mistral, Nemotron); không tên nào dựa vào mốc ước lượng hay mốc giới hạn trên.
-- [ ] P2. Sơ đồ pipeline: bài đang đủ 10 trang, muốn thêm phải cắt chỗ khác.
-- [ ] Khả năng tái lập (nhược điểm 6): có công khai mã nguồn và schema (không có tên) hay giữ cấp theo yêu cầu.
+- [x] P0. Luật nguồn gốc = phát hiện **bất nhất về thời gian**, cảnh báo giải thích được, không chứng minh ý đồ xấu: đã đưa vào tóm tắt, đóng góp (iv), mục 6.4 và kết luận (16/12).
+- [x] P0. Ba mức: tên ảo giác / ảo giác đã bị đăng ký (đăng ký đáng ngờ, chưa rõ ý định) / gói độc hại đã xác nhận; câu "gói rỗng không phải bằng chứng slopsquatting". Bỏ hết "real squats", cột Bảng 3 đổi thành "Reg. hall.", Bảng 1 có chú thích.
+- [x] P0. Bỏ "bắt mọi gói đăng ký sau phát hành theo cách dựng" khỏi tóm tắt; chú thích Bảng 3 và mục 6.4 ghi 100% là theo cách dựng, không phải bằng chứng.
+- [x] P1. Recall 25/28 = 89,3% (Wilson 72,8–96,3); precision 25/380 = 6,6% (4,5–9,5), F1 0,12; 355 tên còn lại bị gắn cờ: 313 gói thật, 31 chưa chắc chắn, 11 giữ chỗ (đều tải lên sau mốc/phát hành).
+- [ ] P1. Ngưỡng trên validation (PR #2 đã gộp ở máy, chưa push): đã sửa phần Thiết lập. Chạy lại base xong (`data/exports/detector-5f-val/base`): bộ metadata nay bắt 5–8/28 ở DTG test ~1,8–2,0%, tỷ lệ lọt sau 90 ngày 30% (trước 76%). **Còn chạy lại timeaware có đặc trưng LM (cần GPU Colab)** rồi cập nhật Bảng 3, Hình 1, tóm tắt, mục 6.
+- [x] P1. Độ nhạy theo loại mốc: 17 tên dựa vào mốc chính thức, không tên nào dựa vào mốc ước lượng/giới hạn trên (mục 4).
+- [x] P2. Sơ đồ pipeline một dòng (Hình 1 mới); bù chỗ bằng cắt mục 5, đoạn rà soát, tóm tắt; Bảng 1 thành hai cột. Bản EN 10 trang; bản VI cần cân lại sau khi có số mới.
+- [ ] Tái lập: công khai mã + schema + 32 tên đã đăng ký (người dùng chọn 16/12); chờ chốt nơi đăng (repo GitHub công khai riêng hay Zenodo) rồi thêm URL vào bài.
 - Đã có sẵn trong bài: "partly circular" (nhược điểm 1, 5); cần biết mô hình gợi ý, mốc và ngày phát hành (nhược điểm 4, ở Kết luận); 28 gói là ít (Hạn chế).
 
 ## Phản biện mù toàn bài, 12/12
