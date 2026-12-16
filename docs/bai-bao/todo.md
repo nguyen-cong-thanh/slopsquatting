@@ -11,6 +11,20 @@ Sửa ở `main.tex` thì sửa luôn đoạn tương ứng ở `main-vi.tex`.
 - [ ] ORCID của Van Hieu Nguyen, để khai khi nộp bài.
 - [ ] Báo PyPI (12/12 tác giả đồng ý): thư và tệp đính kèm đã soạn ở [bao-pypi.md](bao-pypi.md); tác giả tự gửi. Gửi xong thì thêm vào mục Đạo đức câu "We shared the high-risk unregistered names with the PyPI security team before submission."
 
+## Góp ý của thầy Thọ (16/12) và PR #2 của Hiếu
+
+Bản góp ý: `Hieu_RevisedByTho.pdf`. Đối chiếu với bài ngày 16/12:
+
+- [ ] P0. Mô tả luật nguồn gốc là phát hiện **bất nhất về thời gian**, không chứng minh ý đồ xấu (dùng câu thầy đề xuất ở tóm tắt, đóng góp, kết luận).
+- [ ] P0. Phân biệt ba loại: tên ảo giác; đăng ký đáng ngờ (gói rỗng sau mốc, 32 tên); gói độc hại đã xác nhận (39 tên trong danh sách OSV/Datadog). Bỏ cách gọi "real squats" trong bài.
+- [ ] P0. Bỏ "100%" khỏi tóm tắt; ở Bảng 3 ghi rõ là đúng theo cách dựng, không phải bằng chứng.
+- [ ] P1. Recall kèm khoảng tin cậy: 25/28 = 89,3% (Wilson 95%: 72,8–96,3); chỉ ngày phát hành 8/28 (15,3–47,1); LR 2/28 (2,0–22,6). Thêm precision của luật trên các gói đã đăng ký (cần tính).
+- [ ] P1. Chọn ngưỡng trên validation: PR #2 của Hiếu làm đúng việc này (108 test đạt). Gộp PR thì phải chạy lại các bộ phát hiện học máy (Bảng 3, Hình 1, các số tỷ lệ lọt); luật nguồn gốc không đổi. Đặc trưng LM cần GPU (Colab).
+- [ ] P1. Độ nhạy theo loại mốc: trong 32 tên, 15 tên chắc chắn theo ngày phát hành, 17 tên dựa vào mốc **chính thức** (Mistral, Nemotron); không tên nào dựa vào mốc ước lượng hay mốc giới hạn trên.
+- [ ] P2. Sơ đồ pipeline: bài đang đủ 10 trang, muốn thêm phải cắt chỗ khác.
+- [ ] Khả năng tái lập (nhược điểm 6): có công khai mã nguồn và schema (không có tên) hay giữ cấp theo yêu cầu.
+- Đã có sẵn trong bài: "partly circular" (nhược điểm 1, 5); cần biết mô hình gợi ý, mốc và ngày phát hành (nhược điểm 4, ở Kết luận); 28 gói là ít (Hạn chế).
+
 ## Phản biện mù toàn bài, 12/12
 
 Một agent mới, chỉ đọc `main.tex` và `refs.bib`, đánh giá BORDERLINE với 26 ý. Đã đối chiếu từng ý với dữ liệu và sửa cả hai bản (vẫn 10 trang, không tràn lề):
