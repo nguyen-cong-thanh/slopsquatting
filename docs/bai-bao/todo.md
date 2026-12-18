@@ -19,7 +19,12 @@ Bản góp ý: `Hieu_RevisedByTho.pdf`. Đối chiếu với bài ngày 16/12:
 - [x] P0. Ba mức: tên ảo giác / ảo giác đã bị đăng ký (đăng ký đáng ngờ, chưa rõ ý định) / gói độc hại đã xác nhận; câu "gói rỗng không phải bằng chứng slopsquatting". Bỏ hết "real squats", cột Bảng 3 đổi thành "Reg. hall.", Bảng 1 có chú thích.
 - [x] P0. Bỏ "bắt mọi gói đăng ký sau phát hành theo cách dựng" khỏi tóm tắt; chú thích Bảng 3 và mục 6.4 ghi 100% là theo cách dựng, không phải bằng chứng.
 - [x] P1. Recall 25/28 = 89,3% (Wilson 72,8–96,3); precision 25/380 = 6,6% (4,5–9,5), F1 0,12; 355 tên còn lại bị gắn cờ: 313 gói thật, 31 chưa chắc chắn, 11 giữ chỗ (đều tải lên sau mốc/phát hành).
-- [ ] P1. Ngưỡng trên validation (PR #2 đã gộp ở máy, chưa push): đã sửa phần Thiết lập. Chạy lại base xong (`data/exports/detector-5f-val/base`): bộ metadata nay bắt 5–8/28 ở DTG test ~1,8–2,0%, tỷ lệ lọt sau 90 ngày 30% (trước 76%). **Còn chạy lại timeaware có đặc trưng LM (cần GPU Colab)** rồi cập nhật Bảng 3, Hình 1, tóm tắt, mục 6.
+- [ ] P1. Ngưỡng trên validation (PR #2 đã gộp ở máy, chưa push): đã sửa phần Thiết lập. Chạy lại base xong (`data/exports/detector-5f-val/base`): bộ metadata nay bắt 5–8/28 ở DTG test ~1,8–2,0%, tỷ lệ lọt sau 90 ngày 30% (trước 76%). Timeaware có LM chạy xong trên Colab 18/12 (`data/exports/detector-5f-val/ta-lm/ta`, name_lm sha256 dabfbdd4…, bundle dae2a5b1…, kết quả acb8ce70…; sklearn 1.9.1, pandas 3.1.0 như server). Số mới (DTG test 1,3–1,8% vì ngưỡng chọn trên validation):
+  - tên + metadata GB (cặp) 12/28, đối kháng 4/28; tỷ lệ lọt không mua: 0 / 0,3 / 3,0 / 21% (chờ 0/30/90/365 ngày); mua ≥10 USD: 29% (90 ngày), 55% (365 ngày); đối kháng ≤10%.
+  - tên + Δ không đối kháng: 100%, 25/28, DTG 1,73%, lọt 0% kể cả đăng ký trước mốc 30 ngày (học được ngưỡng thời gian lỏng hơn luật); có đối kháng: 87,6%, 13/28, lọt 25%.
+  - tên + Δ + meta giả được đối kháng 94,2%, 16/28, lọt 25%; bỏ Δ 65,3%, 0/28, lọt ~75–79%.
+  - chỉ tên + LM: AUC 0,865, 27,9%.
+  **Còn: chốt cách viết lại (câu chuyện đổi: metadata giờ thua chủ yếu ở 28 tên thật, không còn ở "chờ 90 ngày lọt 73%"; mô hình học tên + Δ ngang luật) rồi cập nhật Bảng 3, Hình 1, tóm tắt, mục 6 cả hai bản.**
 - [x] P1. Độ nhạy theo loại mốc: 17 tên dựa vào mốc chính thức, không tên nào dựa vào mốc ước lượng/giới hạn trên (mục 4).
 - [x] P2. Sơ đồ pipeline một dòng (Hình 1 mới); bù chỗ bằng cắt mục 5, đoạn rà soát, tóm tắt; Bảng 1 thành hai cột. Bản EN 10 trang; bản VI cần cân lại sau khi có số mới.
 - [ ] Tái lập: công khai mã + schema + 32 tên đã đăng ký (người dùng chọn 16/12); chờ chốt nơi đăng (repo GitHub công khai riêng hay Zenodo) rồi thêm URL vào bài.
