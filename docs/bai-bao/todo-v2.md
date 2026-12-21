@@ -24,20 +24,20 @@ Chưa có LaTeX ở máy này; chỉ Overleaf mới xác nhận được số tr
 
 ## A. Chỉ sửa bài
 
-- [ ] A1. Câu AUC ở mục 6.2 mâu thuẫn Bảng 3 (bài viết "best baseline 0,779 / 21,8%", Bảng 3 có dòng 0,865 / 27,9%): thay bằng câu đề xuất §9.1 của Thọ (0,779 → 0,865; 21,8% → 27,9% ở FPR 1,0%).
-- [ ] A2. Tóm tắt (§1.1): đưa dataset và cách gán nhãn lên đầu; thêm precision 6,6%; thêm "partly dependent on temporal evidence"; không đánh đồng 32 đăng ký đáng ngờ với 32 gói độc hại.
-- [ ] A3. Đóng góp cuối mục 1 (§1.2): viết lại thành 3 đóng góp (dataset; khảo sát thực nghiệm; cảnh báo nguồn gốc giải thích được).
+- [x] A1. Câu AUC ở mục 6.2 mâu thuẫn Bảng 3 (bài viết "best baseline 0,779 / 21,8%", Bảng 3 có dòng 0,865 / 27,9%): thay bằng câu đề xuất §9.1 của Thọ (0,779 → 0,865; 21,8% → 27,9% ở FPR 1,0%).
+- [x] A2. Tóm tắt (§1.1): đưa dataset và cách gán nhãn lên đầu; thêm precision 6,6%; thêm "partly dependent on temporal evidence"; không đánh đồng 32 đăng ký đáng ngờ với 32 gói độc hại.
+- [x] A3. Đóng góp cuối mục 1 (§1.2): viết lại thành 3 đóng góp (dataset; khảo sát thực nghiệm; cảnh báo nguồn gốc giải thích được).
 - [ ] A4. Tiêu đề (§1.3): cân nhắc "Time-Aware Characterization and Provenance-Based Detection of LLM Package Hallucinations in PyPI". Hiện là "...A Time-Aware Labeled PyPI Dataset and a Provenance-Based Detector". Hỏi tác giả chọn.
-- [ ] A5. Mục 6.4 (§5.4): thay đoạn phân tích bằng bản có Wilson CI và precision 6,6% trên 380 cảnh báo; ghi precision 7,16% khi bỏ 31 gói chưa xác định; không tính lại FPR từ 380 cảnh báo.
-- [ ] A6. Giới hạn và Kết luận (§10): thay bằng hai đoạn đề xuất; thêm "independent validation" vào hướng tiếp theo.
+- [x] A5. Mục 6.4 (§5.4): thay đoạn phân tích bằng bản có Wilson CI và precision 6,6% trên 380 cảnh báo; ghi precision 7,16% khi bỏ 31 gói chưa xác định; không tính lại FPR từ 380 cảnh báo.
+- [x] A6. Giới hạn và Kết luận (§10): thay bằng hai đoạn đề xuất; thêm "independent validation" vào hướng tiếp theo.
 - [ ] A7. Related Work (§8): thêm bảng so sánh với Spracklen, Churilov, Raj & Sahu, ConfuGuard; thêm đoạn "khoảng trống nghiên cứu"; không nhận là lớn nhất (Spracklen đã 576.000 mẫu).
-- [ ] A8. `refs.bib`, mục `jiang2025` (ConfuGuard): đổi từ arXiv:2502.20528 (2025) sang ICSE 2026, pp. 1980–1992, DOI 10.1145/3744916.3773229. Bỏ `?utm_source=chatgpt.com` trong URL Thọ đưa. Tự kiểm DOI và số trang trước khi ghi.
+- [x] A8. (đã ghi vào refs.bib; DOI có đăng ký nhưng chưa đối chiếu được tiêu đề và số trang, cần kiểm tay trên dl.acm.org) `refs.bib`, mục `jiang2025` (ConfuGuard): đổi từ arXiv:2502.20528 (2025) sang ICSE 2026, pp. 1980–1992, DOI 10.1145/3744916.3773229. Bỏ `?utm_source=chatgpt.com` trong URL Thọ đưa. Tự kiểm DOI và số trang trước khi ghi.
 - [ ] A9. Số khớp §9.3: bài viết 1.355 tên duyệt, lượt thứ ba 1.366; "96 contested" không khớp 2,5% bất đồng trên 1.263 (khoảng 32). Đối chiếu bằng `review/paper5f.py` (khoá `reconcile`, `vs_v3`), rồi viết rõ: giai đoạn nào, bao nhiêu tên, các lượt nào bất đồng. Chưa kết luận 11 tên chênh là 11 tên mới giữa hai snapshot.
-- [ ] A10. Bảng độ nhạy cutoff (§6.5): 32 / 31 / 26 / 20 / 5 ứng với biên 30 / 90 / 180 / 365 / 730 ngày (100% / 96,9% / 81,3% / 62,5% / 15,6%); thêm câu giải thích mốc công bố có thể không phản ánh hết tri thức sau fine-tuning, và ngày lên PyPI không phải ngày mã xuất hiện lần đầu trên Internet.
-- [ ] A11. Mục 3, PyPI snapshots (§7): thêm đoạn phân biệt "có trong snapshot" với "có tại thời điểm truy vấn" (11–26/11 so với snapshot 12/11); bảng 11 tên mới giữa hai snapshot (8 / 2 / 1) đã có số trong bài, chỉ cần dạng bảng nếu còn chỗ.
-- [ ] A12. Mục 6.4, nêu rõ đơn vị đánh giá ở chú thích Bảng 3 (tên hay cặp tên–model) và đoạn "package-level and pair-level are reported separately" (§9.2). Không gộp FPR 1,35% (cặp) với precision 6,6% (tên) thành một confusion matrix.
-- [ ] A13. Mục 6.4, ghi rõ nhãn nội dung độc lập chỉ độc lập về thời gian: 32 gói đăng ký rỗng đã được gắn nhãn bằng chính việc kiểm nội dung. Phần độc lập thật là 20 gói có dấu hiệu cố ý đăng ký không phụ thuộc thời gian (18/20, đã có trong bài).
-- [ ] A14. Lỗi trong file Thọ, §5.3: Wilson CI của adversarial 4/28 là 5,7–31,5, không phải 32,6 (đã tính lại 11 dòng, các dòng còn lại khớp). Dùng 31,5 khi đưa bảng vào bài.
+- [x] A10. Bảng độ nhạy cutoff (§6.5): 32 / 31 / 26 / 20 / 5 ứng với biên 30 / 90 / 180 / 365 / 730 ngày (100% / 96,9% / 81,3% / 62,5% / 15,6%); thêm câu giải thích mốc công bố có thể không phản ánh hết tri thức sau fine-tuning, và ngày lên PyPI không phải ngày mã xuất hiện lần đầu trên Internet.
+- [x] A11. Mục 3, PyPI snapshots (§7): thêm đoạn phân biệt "có trong snapshot" với "có tại thời điểm truy vấn" (11–26/11 so với snapshot 12/11); bảng 11 tên mới giữa hai snapshot (8 / 2 / 1) đã có số trong bài, chỉ cần dạng bảng nếu còn chỗ.
+- [x] A12. Mục 6.4, nêu rõ đơn vị đánh giá ở chú thích Bảng 3 (tên hay cặp tên–model) và đoạn "package-level and pair-level are reported separately" (§9.2). Không gộp FPR 1,35% (cặp) với precision 6,6% (tên) thành một confusion matrix.
+- [x] A13. Mục 6.4, ghi rõ nhãn nội dung độc lập chỉ độc lập về thời gian: 32 gói đăng ký rỗng đã được gắn nhãn bằng chính việc kiểm nội dung. Phần độc lập thật là 20 gói có dấu hiệu cố ý đăng ký không phụ thuộc thời gian (18/20, đã có trong bài).
+- [x] A14. (bài chưa có bảng Wilson nên chưa dùng số này) Lỗi trong file Thọ, §5.3: Wilson CI của adversarial 4/28 là 5,7–31,5, không phải 32,6 (đã tính lại 11 dòng, các dòng còn lại khớp). Dùng 31,5 khi đưa bảng vào bài.
 
 ## B. Cần sửa hệ thống (code và dữ liệu)
 
