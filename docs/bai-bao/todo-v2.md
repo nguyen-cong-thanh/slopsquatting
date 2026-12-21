@@ -5,6 +5,21 @@ Sửa ở `main.tex` thì sửa luôn `main-vi.tex`. Bài đang đúng 10 trang:
 
 Ghi chú: `data/` không có ở máy cục bộ (DB nằm trên server), mọi việc chạy số liệu làm trên server hoặc Colab. Các mục đánh dấu "người" cần người làm, code không thay được.
 
+## Tiến độ 21/12
+
+Bản sửa nằm ở thư mục mới `paper/icisn2027-v20261221/` (main.tex, main-vi.tex, refs.bib). Thư mục gốc `paper/icisn2027/` giữ nguyên bản trước góp ý lần hai.
+
+Đã làm trong bản mới: A1, A2, A3, A5, A6, A8, A10, A11, A12, A13. A14 chưa áp dụng vì bài chưa có bảng Wilson 11 dòng.
+Số name-only (n-gram ký tự + LR: 0,778 / 21,0%; thêm LM: 0,865 / 27,9%) lấy từ notebook Colab 18/12 (`notebooks/colab-bo-phat-hien-20261218.ipynb`) làm gốc. Đã đối chiếu: Bảng 3 các dòng có dấu p, Hình 2, 42% (33–53), 3,2% (2,4–4,1), FP Mistral 4,3%, Wilson CI, F1.
+
+Còn phải làm:
+- [ ] A4 (tác giả chọn tiêu đề), A7 (bảng Related Work, tốn chỗ).
+- [ ] A9: chạy `src/slopcollect/review/paper5f.py` (khoá `reconcile`, `vs_v3`) trên server để sửa 1.355 / 1.366 / 96.
+- [ ] Đối chiếu với `data/exports/detector-5f-val/base/results.md` trên server: 3 dòng Bảng 3 không có dấu p (metadata only, name + metadata, no age) và hai câu "99,7% gói thật mới", "64,3% khi bỏ tuổi gói". Notebook 18/12 không phủ các số này.
+- [ ] A8: kiểm tay tiêu đề, số trang ConfuGuard trên dl.acm.org (DOI có đăng ký, chưa đọc được trang ACM).
+- [ ] B1, B2, B4 chạy trên server hoặc Colab; B5 cần người; B3 và nhóm C nếu còn thời gian.
+- [ ] Biên dịch Overleaf bản `icisn2027-v20261221`, kiểm 10 trang (bản mới thêm khoảng 10 dòng chưa cắt bù), đối chiếu hai bản en/vi.
+
 ## Ngân sách trang (bản tiếng Anh hiện 10 trang, trang 10 gần đầy, dư khoảng 1–3 dòng)
 
 Chưa có LaTeX ở máy này; chỉ Overleaf mới xác nhận được số trang. Ước lượng của file Thọ nếu đưa hết vào thân bài: khoảng 130 dòng, tức +2,5 đến 3 trang. Quy tắc: thêm bao nhiêu dòng thì cắt bấy nhiêu dòng.
