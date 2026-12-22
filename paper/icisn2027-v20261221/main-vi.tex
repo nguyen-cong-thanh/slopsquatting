@@ -100,7 +100,21 @@ Bài này & Ảo giác đã bị đăng ký & Tám nhãn theo thời gian, cản
 \paragraph{Mô hình.} Năm mô hình trọng số mở hiện hành (phiên bản mới nhất của mỗi họ lúc thu dữ liệu) trả lời toàn bộ câu hỏi (Bảng~\ref{tab:rates}). Mười phiên bản cũ hơn của cùng các họ (Mistral Small 3; Qwen3.5 và Qwen3; Nemotron 3; DeepSeek V3, V3.1, V3.2 và hai bản V4 Flash; MiMo V2.5) cùng một đợt chạy thử nhỏ (Qwen3.5 4B) tạo thành đủ 16 phiên bản mô hình. Để đo độ bền theo phiên bản, các bản cũ trả lời 10 lần cho khoảng 230 câu hỏi mà bản hiện hành đã bịa tên, và mỗi mô hình hiện hành trả lời thêm chín lần cho cùng các câu đó. Từ ngày 11 đến 26/11/2026, các mô hình được gọi qua một API suy luận thương mại (DeepInfra); đợt chạy thử chạy trên máy cục bộ.
 \paragraph{Trích tên.} Tên được lấy từ lệnh \texttt{pip install} và danh sách gói, chuẩn hóa như PyPI làm, và kiểm tra khả năng đăng ký theo đúng luật trong mã nguồn PyPI. Một mẫu ngẫu nhiên 200 tên ảo giác chưa đăng ký (40 tên cho mỗi mô hình hiện hành) được một bộ rà soát LLM kiểm và một tác giả duyệt: 199 tên trích đúng và một tên đọc sai; các tên đọc sai phát hiện khi rà soát (hai tên) được bỏ khỏi bộ dữ liệu.
 
-\paragraph{Ảnh chụp PyPI.} Mọi tên được đối chiếu với ảnh chụp danh mục PyPI ngày 12/11/2026 (937.845 project). Ảnh chụp thứ hai ngày 30/11/2026 (953.062 project) ghi nhận các tên được đăng ký sau ảnh chụp thứ nhất. Có mặt trong ảnh chụp không đồng nghĩa với đã tồn tại khi truy vấn mô hình (11--26/11), nên chúng tôi so lần tải lên đầu tiên của mỗi tên với câu trả lời đầu tiên đã gợi ý nó (Bảng~\ref{tab:status}). Không tên nào trong ảnh chụp thứ nhất được tải lên sau lần gợi ý đầu tiên; 470 tên không có lịch sử tải lên nên chưa xác định. Trong 11 tên xuất hiện giữa hai ảnh chụp (8 gói thật, 2 gói rỗng, 1 gói giữ chỗ), 4 tên được tải lên sau khi mô hình đã gợi ý; 7 tên còn lại đã có khi truy vấn nhưng ra đời sau mọi mốc dữ liệu, nên theo thời gian vẫn là ảo giác. Vì vậy nhãn được hiểu theo ảnh chụp ngày 12/11. Bộ dữ liệu gồm một file tên (nhãn, bằng chứng, metadata PyPI và số lần gợi ý theo từng mô hình cho mỗi tên, để người dùng có thể gán nhãn lại) và một file câu trả lời, kèm mã băm SHA-256.
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=4.6mm, font=\scriptsize, >={Stealth[length=1.6mm]}]
+\draw[->] (10.5,0) -- (31,0) node[right] {11/2026};
+\foreach \d in {11,12,26,30} \draw (\d,0.08) -- (\d,-0.08) node[below] {\d};
+\fill[gray!25] (11,0.12) rectangle (26,0.5);
+\node at (18.5,0.31) {372.231 câu trả lời (16 phiên bản mô hình)};
+\draw[<-] (12,0.55) -- (12,0.95) node[above, align=center] {Ảnh chụp PyPI 1 (gán nhãn)\\937.845 project};
+\draw[<-] (30,0.55) -- (30,0.95) node[above, align=center] {Ảnh chụp PyPI 2\\953.062 project};
+\end{tikzpicture}
+\caption{Dòng thời gian thu thập dữ liệu. Mốc dữ liệu và ngày phát hành của mọi mô hình đều trước khoảng truy vấn; ảnh chụp thứ hai chỉ ghi nhận các tên được đăng ký sau ảnh chụp thứ nhất.}
+\label{fig:timeline}
+\end{figure}
+
+\paragraph{Ảnh chụp PyPI.} Mọi tên được đối chiếu với ảnh chụp danh mục PyPI ngày 12/11/2026 (937.845 project). Ảnh chụp thứ hai ngày 30/11/2026 (953.062 project) ghi nhận các tên được đăng ký sau ảnh chụp thứ nhất (Hình~\ref{fig:timeline}). Có mặt trong ảnh chụp không đồng nghĩa với đã tồn tại khi truy vấn mô hình (11--26/11), nên chúng tôi so lần tải lên đầu tiên của mỗi tên với câu trả lời đầu tiên đã gợi ý nó (Bảng~\ref{tab:status}). Không tên nào trong ảnh chụp thứ nhất được tải lên sau lần gợi ý đầu tiên; 470 tên không có lịch sử tải lên nên chưa xác định. Trong 11 tên xuất hiện giữa hai ảnh chụp (Bảng~\ref{tab:newreg}), 4 tên được tải lên sau khi mô hình đã gợi ý; 7 tên còn lại đã có khi truy vấn nhưng ra đời sau mọi mốc dữ liệu, nên theo thời gian vẫn là ảo giác. Vì vậy nhãn được hiểu theo ảnh chụp ngày 12/11. Bộ dữ liệu gồm một file tên (nhãn, bằng chứng, metadata PyPI và số lần gợi ý theo từng mô hình cho mỗi tên, để người dùng có thể gán nhãn lại) và một file câu trả lời, kèm mã băm SHA-256.
 
 \begin{table}[tb]
 \caption{Trạng thái trên kho gói của 38.792 tên lúc truy vấn ($t_q$: câu trả lời đầu tiên gợi ý tên; $t_u$: lần tải lên đầu tiên).}
@@ -118,6 +132,24 @@ Không có ở ảnh chụp 12/11, có ở 30/11 (4 tên có $t_u \ge t_q$) & 11
 Không có ở cả hai ảnh chụp & 22.870 \\
 Chưa xác định (không có lịch sử tải lên, đã gỡ file) & 470 \\
 Tên thư viện chuẩn & 285 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\caption{Các tên ảo giác được đăng ký giữa hai ảnh chụp, theo nhãn cuối ($t_q$: lần gợi ý đầu tiên; $t_u$: lần tải lên đầu tiên).}
+\label{tab:newreg}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Nhãn & Số tên & Tỷ lệ (\%) & $t_u \ge t_q$ \\
+\midrule
+Gói thật & 8 & 72,7 & 2 \\
+Ảo giác đã bị đăng ký (rỗng) & 2 & 18,2 & 2 \\
+Giữ chỗ & 1 & 9,1 & 0 \\
+Tổng & 11 & 100,0 & 4 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -147,7 +179,23 @@ Giữ chỗ, chỉ có metadata & 381 & Ảo giác đã bị đăng ký$^{a}$ & 
 \parbox{\textwidth}{\centering\scriptsize $^{a}$ rỗng, tải lên lần đầu sau mốc dữ liệu; một đăng ký đáng ngờ chưa rõ ý định.}
 \end{table}
 
-\paragraph{Gán nhãn độc lập theo nội dung.} Để giảm sự phụ thuộc giữa gán nhãn theo thời gian và đánh giá bộ phát hiện, hai tác giả gán nhãn độc lập một mẫu phân tầng 232 gói chỉ dựa vào nội dung: toàn bộ 32 tên ảo giác đã bị đăng ký, 100 gói thật (50 bị luật nguồn gốc cảnh báo, 50 không), 50 gói giữ chỗ (cả 11 gói bị cảnh báo và 39 gói không) và 50 tên đăng ký trước mốc, theo thứ tự trộn (seed 20261221). Mỗi người chỉ thấy tên, các file của gói trên PyPI Inspector và trang PyPI (duyệt web có agent LLM hỗ trợ; tác giả quyết định mọi nhãn), không thấy nhóm, cờ của luật, ngày hay mốc dữ liệu, và không cài hay chạy gói nào. Nhãn gồm \emph{có chức năng}, \emph{giữ chỗ hợp lệ}, \emph{đáng ngờ không có chức năng} (gói khung hoặc rỗng kèm dấu hiệu như mô tả mẫu, chỉ giữ tên, không có danh tính hay chủ sở hữu nhiều gói rỗng) và \emph{chưa xác định} (không xem được file hoặc không kiểm được nội dung), kèm mức tin cậy và bằng chứng. Độ đồng thuận được tính trước khi hòa giải.
+\paragraph{Gán nhãn độc lập theo nội dung.} Để giảm sự phụ thuộc giữa gán nhãn theo thời gian và đánh giá bộ phát hiện, hai tác giả gán nhãn độc lập một mẫu phân tầng 232 gói chỉ dựa vào nội dung: toàn bộ 32 tên ảo giác đã bị đăng ký, 100 gói thật (50 bị luật nguồn gốc cảnh báo, 50 không), 50 gói giữ chỗ (cả 11 gói bị cảnh báo và 39 gói không) và 50 tên đăng ký trước mốc, theo thứ tự trộn (seed 20261221). Mỗi người chỉ thấy tên, các file của gói trên PyPI Inspector và trang PyPI (duyệt web có agent LLM hỗ trợ; tác giả quyết định mọi nhãn), không thấy nhóm, cờ của luật, ngày hay mốc dữ liệu, và không cài hay chạy gói nào. Nhãn gồm \emph{có chức năng}, \emph{giữ chỗ hợp lệ}, \emph{đáng ngờ không có chức năng} (gói khung hoặc rỗng kèm dấu hiệu như mô tả mẫu, chỉ giữ tên, không có danh tính hay chủ sở hữu nhiều gói rỗng) và \emph{chưa xác định} (không xem được file hoặc không kiểm được nội dung), kèm mức tin cậy và bằng chứng. Chúng tôi thêm nhãn \emph{giữ chỗ hợp lệ} vào ba lớp có chức năng, đáng ngờ và chưa xác định vì việc giữ tên công khai của một dự án có danh tính rõ không có chức năng nhưng cũng không đáng ngờ; gộp nhãn này vào chưa xác định hoặc vào có chức năng hầu như không đổi độ đồng thuận ($\kappa$ = 0,889 hoặc 0,879). Độ đồng thuận được tính trước khi hòa giải (Hình~\ref{fig:check}).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[box/.style={draw, rounded corners=1pt, align=center, font=\scriptsize, text width=17mm, minimum height=7mm, inner sep=1.5pt}, >={Stealth[length=1.6mm]}]
+\node[box] (s) at (0,0) {Mẫu phân tầng\\(232 gói)};
+\node[box] (r1) at (2.4,0.5) {Tác giả 1\\(gán nhãn mù)};
+\node[box] (r2) at (2.4,-0.5) {Tác giả 2\\(gán nhãn mù)};
+\node[box] (k) at (4.8,0) {So sánh\\($\kappa$ = 0,895)};
+\node[box] (a) at (7.2,0) {Cùng hòa giải\\(14 gói)};
+\node[box] (v) at (9.6,0) {Nhãn nội dung\\(195 gói đã quyết)};
+\draw[->] (s) -- (r1); \draw[->] (s) -- (r2); \draw[->] (r1) -- (k); \draw[->] (r2) -- (k); \draw[->] (k) -- (a); \draw[->] (a) -- (v);
+\end{tikzpicture}
+\caption{Kiểm tra độc lập theo nội dung: hai tác giả gán nhãn cùng một mẫu đã trộn, không thấy nhóm, cờ của luật hay ngày; độ đồng thuận được đo trước khi hòa giải.}
+\label{fig:check}
+\end{figure}
+
 
 \paragraph{Rà soát và độ tin cậy.} Luật tự động gán nhãn phần lớn tên; 1.355 tên cần phán đoán (Bảng~\ref{tab:review}). Hai lượt mù độc lập, bởi Claude và bởi mười hai phiên GPT-6.1 mới, mỗi lượt chỉ thấy phiếu bằng chứng (metadata PyPI, danh sách file và khung mã) và quy trình viết sẵn. Trên 1.263 tên có đủ hai lượt, hai lượt khớp nhau ở 97,5\% (Cohen's $\kappa$ = 0,957, 31 bất đồng), và 96,6\% ($\kappa$ = 0,895) trên 798 tên đọc được nội dung. Lượt kiểm tra thứ ba, do một agent LLM có truy cập web thực hiện và người xem lại, phủ toàn bộ 1.355 tên cộng 11 tên có nhãn cuối là không có trên PyPI (1.366). 96 tên được đối chiếu là hợp của 31 bất đồng, 41 tên mà lượt thứ ba mô tả nội dung khác và 37 tên còn chưa chắc chắn; đọc lại mã và chủ sở hữu trên PyPI đổi 9 nhãn. So với nhãn cuối, lượt thứ ba khác ở 546 tên, trong đó 463 tên để trống vì không kiểm chứng được; trong 83 khẳng định thực chất, 19 tên còn tranh chấp được một tác giả đọc lại (đổi 1 nhãn).
 
@@ -222,7 +270,7 @@ Trong 15.274 tên ảo giác khác nhau, 273 tên chiếm một phần tư tổn
 
 Việc đăng ký có cùng xu hướng, nhưng yếu: 0,19\% (CI 0,13--0,29) số tên chỉ một mô hình bịa ra đã bị đăng ký thành gói rỗng, so với 0,48\% (CI 0,19--1,22) số tên do bốn hoặc năm mô hình cùng bịa. Tên cũng bền: khi hỏi lại chín lần nữa, các mô hình hiện hành gợi ý lại 69 đến 94\% trong 250 cặp (tên, câu hỏi) được chọn của mỗi mô hình, còn các phiên bản cũ 38 đến 64\% (85 đến 93\% với tên do cả năm mô hình hiện hành cùng bịa). Chúng tôi đếm được 1.470 tên vẫn chưa bị đăng ký, vẫn đăng ký được, và được ít nhất ba mô hình hoặc ít nhất mười câu hỏi gợi ý; gộp lại chúng chiếm 42,9\% số lần nhắc tên ảo giác và là danh sách theo dõi tự nhiên cho bên phòng thủ.
 
-Các tên ảo giác đã bị đăng ký có dấu hiệu đăng ký có chủ đích: 21 trên 32 tên có ít nhất một dấu hiệu ngoài việc được nhiều mô hình gợi ý, như mô tả theo khuôn mẫu, dòng chữ giữ chỗ, không có danh tính tác giả, hoặc một chủ sở hữu đăng ký nhiều tên ảo giác (7 tên). Giữa hai lần chụp, thêm 11 tên ảo giác bị đăng ký (8 dự án thật, 2 gói rỗng, 1 gói giữ chỗ).
+Các tên ảo giác đã bị đăng ký có dấu hiệu đăng ký có chủ đích: 21 trên 32 tên có ít nhất một dấu hiệu ngoài việc được nhiều mô hình gợi ý, như mô tả theo khuôn mẫu, dòng chữ giữ chỗ, không có danh tính tác giả, hoặc một chủ sở hữu đăng ký nhiều tên ảo giác (7 tên). Giữa hai lần chụp, thêm 11 tên ảo giác bị đăng ký (8 dự án thật, 2 gói rỗng, 1 gói giữ chỗ; Bảng~\ref{tab:newreg}).
 
 \subsection{Hình dạng của tên ảo giác}\label{sec:shapes}
 Mỗi tên ảo giác được xếp vào kiểu khớp đầu tiên (tham chiếu: 15.000 gói PyPI được tải nhiều nhất, npm, CRAN, Homebrew). Hơn một nửa (57,0\%) là tên mới không liên quan đến gói nào đã biết, và 18,8\% là tên gói phổ biến ghép thêm từ (ví dụ \texttt{django-app}). Đường dẫn module hoặc tên có sẵn (\texttt{torch.nn}) chiếm 7,1\% số tên nhưng 10,2\% số lần nhắc, và phần mềm của hệ sinh thái khác (gói JavaScript hay R, công cụ hệ thống) chiếm 7,8\% số tên nhưng 17,2\% số lần nhắc. Chỉ 5,5\% là tên na ná mà PyPI từ chối cho đăng ký, 2,9\% thêm hoặc bớt tiền tố, hậu tố của tên phổ biến và 0,9\% là lỗi gõ một ký tự, nên các biện pháp dựa trên độ giống chuỗi chỉ phủ được nhiều nhất 28\% số tên.
@@ -233,7 +281,7 @@ Chỉ 186 trên 90.165 câu trả lời sinh mã (0,21\%) có lệnh \texttt{pip
 
 \subsection{Thiết lập}
 
-Tập dữ liệu được chia theo cụm tên giống nhau, nguồn là năm mô hình hiện hành, và mẫu âm là các tên gói thật và gói đăng ký trước mốc mà chúng gợi ý; bộ phát hiện học máy lấy ngưỡng ở 1\% dương tính giả trên mẫu âm của một tập validation (20\% số cụm của tập huấn luyện) (tham số ở Bảng~\ref{tab:repro}). Trong thiết lập \emph{chỉ tên}, bộ phát hiện chỉ thấy chuỗi tên; trong thiết lập \emph{metadata}, nó còn thấy metadata trên PyPI (tuổi, số bản phát hành, file, chủ sở hữu, liên kết kho mã, lượt tải và số sao). Vì tên ảo giác đã bị đăng ký rất hiếm, mẫu dương là các tên ảo giác chưa đăng ký được gán metadata của một gói PyPI ngẫu nhiên đăng ký sau ngày phát hành của mô hình đã gợi ý, nên mọi gói mô phỏng đều còn mới; 28 tên ảo giác đã bị đăng ký của các mô hình hiện hành (4 tên khác chỉ do phiên bản cũ gợi ý) dùng làm phép kiểm tra thực tế. Lúc chụp PyPI, chúng có tuổi trung vị 597 ngày, so với 56 ngày của gói thật mới đăng ký.
+Tập dữ liệu được chia theo cụm tên giống nhau, nguồn là năm mô hình hiện hành, và mẫu âm là các tên gói thật và gói đăng ký trước mốc mà chúng gợi ý; bộ phát hiện học máy lấy ngưỡng ở 1\% dương tính giả trên mẫu âm của một tập validation (20\% số cụm của tập huấn luyện) (tham số ở Bảng~\ref{tab:repro}). Chúng tôi báo cáo recall $R=\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$, precision $P=\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$, $F_1=2PR/(P+R)$ và tỷ lệ dương tính giả $\mathrm{FPR}=\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$, mỗi đại lượng trên một đơn vị nêu rõ (tên hoặc cặp (tên, mô hình); Bảng~\ref{tab:cm}), kèm khoảng tin cậy Wilson 95\%; với các tỷ lệ chính, chúng tôi còn dùng bootstrap theo cụm (10.000 lần lặp), lấy mẫu lại các nhóm tên có chung chủ sở hữu trên PyPI hoặc chung cụm tên, vì các tên như vậy không độc lập. Trong thiết lập \emph{chỉ tên}, bộ phát hiện chỉ thấy chuỗi tên; trong thiết lập \emph{metadata}, nó còn thấy metadata trên PyPI (tuổi, số bản phát hành, file, chủ sở hữu, liên kết kho mã, lượt tải và số sao). Vì tên ảo giác đã bị đăng ký rất hiếm, mẫu dương là các tên ảo giác chưa đăng ký được gán metadata của một gói PyPI ngẫu nhiên đăng ký sau ngày phát hành của mô hình đã gợi ý, nên mọi gói mô phỏng đều còn mới; 28 tên ảo giác đã bị đăng ký của các mô hình hiện hành (4 tên khác chỉ do phiên bản cũ gợi ý) dùng làm phép kiểm tra thực tế. Lúc chụp PyPI, chúng có tuổi trung vị 597 ngày, so với 56 ngày của gói thật mới đăng ký.
 
 \begin{table}[tb]
 \caption{Tham số tái lập (mã, schema và quy trình gán nhãn có trong repo công khai).}
@@ -251,7 +299,7 @@ Chia tập & cụm tên gần giống (chỉ giữ chữ cái, bỏ tiền tố/
 Ngưỡng & 1\% dương tính giả trên âm của tập kiểm định; luật cố định ($\Delta_{\mathrm{rel}}>0$ hoặc $\Delta_{\mathrm{cut}}>30$ ngày) \\
 Mô hình tên & TF-IDF $n$-gram ký tự 2--5, hồi quy logistic ($C=4$, cân bằng lớp) \\
 Gradient boosting & mốc so sánh: 300 vòng, tốc độ học 0,08, 31 lá; theo thời gian: 400, 0,06, 31 lá, L2 1,0, đơn điệu theo $\Delta$; trọng số cân bằng lớp; \texttt{random\_state} 0 \\
-Seed & hồ sơ mô phỏng 7 (huấn luyện) và 8 (kiểm thử); tấn công 99; mẫu kiểm nội dung 20261221 \\
+Seed & hồ sơ mô phỏng 7 (huấn luyện) và 8 (kiểm thử); tấn công 99; mẫu kiểm nội dung 20261221; bootstrap theo cụm 20261222 \\
 Gán nhãn & quy trình viết sẵn cho rà soát LLM và cho kiểm tra nội dung của hai tác giả \\
 \bottomrule
 \end{tabular}
@@ -324,7 +372,7 @@ Con đường còn lại là đăng ký một tên học được từ mô hình
 
 \subsection{Kết quả và độ bền}
 
-Luật nguồn gốc gắn cờ mọi gói chiếm tên mô phỏng theo cách dựng, điều này không phải bằng chứng, và 25 trong 28 tên ảo giác đã bị đăng ký (recall 89,3\%, CI Wilson 72,8--96,3; Bảng~\ref{tab:detector}). Con số này có phần vòng lặp và mẫu nhỏ; trên 20 tên ảo giác đã bị đăng ký có dấu hiệu đăng ký có chủ đích không phụ thuộc thời gian (mô tả theo khuôn mẫu hay dòng chữ giữ chỗ, không có danh tính tác giả, một chủ sở hữu đăng ký nhiều tên như vậy), luật gắn cờ 18 tên (90\%, CI 69,9--97,2), trong khi không bộ phát hiện metadata nào gắn cờ quá 12 trong 28 tên. Chỉ 20 tên này độc lập với bằng chứng thời gian dùng để gán nhãn: các tên còn lại được xác định là gói rỗng bằng cả kiểm tra nội dung lẫn mốc thời gian, nên recall trên chúng không phải bằng chứng độc lập; Mục~\ref{sec:validation} bổ sung nhãn không dùng thời gian. Precision thấp: trong 380 tên đã tồn tại bị gắn cờ với các mô hình hiện hành, 25 tên là ảo giác đã bị đăng ký (6,6\%, CI 4,5--9,5; F1 0,12; 7,2\% nếu bỏ 31 tên chưa chắc chắn), còn lại là gói thật (313), chưa chắc chắn (31) hoặc giữ chỗ (11) tải lên sau ngày phát hành hoặc mốc dữ liệu của mô hình gợi ý. Đơn vị đánh giá khác nhau: recall tính trên 28 tên, precision tính trên tên, còn 1,35\% dương tính giả tính trên cặp (tên, mô hình) của tập kiểm thử, nên chúng tôi báo cáo riêng và không tính lại tỷ lệ dương tính giả từ 380 cảnh báo. Theo Mục~\ref{sec:labeling}, các lời gợi ý này cũng là ảo giác, nên cảnh báo đúng về mô hình nhưng không đúng về gói: luật phát hiện sự bất nhất về thời gian, không phải ý đồ xấu. Dương tính giả tập trung ở Mistral Small 3.2 (4,3\%), có mốc dữ liệu chính thức (10/2023) có vẻ cũ hơn dữ liệu huấn luyện thật. Chỉ dùng ngày phát hành thì chỉ gắn cờ 8 trong 28 tên (0,59\% dương tính giả): phần lớn được đăng ký trước khi mô hình gợi ý phát hành, nên tên đến từ một mô hình khác. Một mô hình học trên đặc trưng tên và $\Delta_{\mathrm{cut}}$ đạt ngang luật (100\%, 25 trong 28) với 1,7\% dương tính giả; huấn luyện đối kháng hạ nó xuống 87,6\% và 13 trong 28, còn khi bỏ $\Delta$ thì không tên ảo giác đã bị đăng ký nào bị gắn cờ.
+Luật nguồn gốc gắn cờ mọi gói chiếm tên mô phỏng theo cách dựng, điều này không phải bằng chứng, và 25 trong 28 tên ảo giác đã bị đăng ký (recall 89,3\%, CI Wilson 72,8--96,3, bootstrap theo cụm 75,9--100; Bảng~\ref{tab:detector}). Con số này có phần vòng lặp và mẫu nhỏ; trên 20 tên ảo giác đã bị đăng ký có dấu hiệu đăng ký có chủ đích không phụ thuộc thời gian (mô tả theo khuôn mẫu hay dòng chữ giữ chỗ, không có danh tính tác giả, một chủ sở hữu đăng ký nhiều tên như vậy), luật gắn cờ 18 tên (90\%, CI 69,9--97,2), trong khi không bộ phát hiện metadata nào gắn cờ quá 12 trong 28 tên. Chỉ 20 tên này độc lập với bằng chứng thời gian dùng để gán nhãn: các tên còn lại được xác định là gói rỗng bằng cả kiểm tra nội dung lẫn mốc thời gian, nên recall trên chúng không phải bằng chứng độc lập; Mục~\ref{sec:validation} bổ sung nhãn không dùng thời gian. Precision thấp: trong 380 tên đã tồn tại bị gắn cờ với các mô hình hiện hành, 25 tên là ảo giác đã bị đăng ký (6,6\%, CI 4,5--9,5, bootstrap theo cụm 4,1--9,3; F1 0,12; 7,2\% nếu bỏ 31 tên chưa chắc chắn), còn lại là gói thật (313), chưa chắc chắn (31) hoặc giữ chỗ (11) tải lên sau ngày phát hành hoặc mốc dữ liệu của mô hình gợi ý. Đơn vị đánh giá khác nhau: recall tính trên 28 tên, precision tính trên tên, còn 1,35\% dương tính giả tính trên cặp (tên, mô hình) của tập kiểm thử, nên chúng tôi báo cáo riêng và không tính lại tỷ lệ dương tính giả từ 380 cảnh báo. Theo Mục~\ref{sec:labeling}, các lời gợi ý này cũng là ảo giác, nên cảnh báo đúng về mô hình nhưng không đúng về gói: luật phát hiện sự bất nhất về thời gian, không phải ý đồ xấu. Dương tính giả tập trung ở Mistral Small 3.2 (4,3\%), có mốc dữ liệu chính thức (10/2023) có vẻ cũ hơn dữ liệu huấn luyện thật. Chỉ dùng ngày phát hành thì chỉ gắn cờ 8 trong 28 tên (0,59\% dương tính giả): phần lớn được đăng ký trước khi mô hình gợi ý phát hành, nên tên đến từ một mô hình khác. Một mô hình học trên đặc trưng tên và $\Delta_{\mathrm{cut}}$ đạt ngang luật (100\%, 25 trong 28) với 1,7\% dương tính giả; huấn luyện đối kháng hạ nó xuống 87,6\% và 13 trong 28, còn khi bỏ $\Delta$ thì không tên ảo giác đã bị đăng ký nào bị gắn cờ.
 
 
 \begin{figure}[tb]
@@ -348,7 +396,7 @@ Luật nguồn gốc không bị qua mặt ở câu hỏi lặp lại nào của
 
 \subsection{Đánh giá theo nhãn nội dung độc lập}\label{sec:validation}
 
-Hai tác giả trùng nhãn ở 218 trên 232 gói (94,0\%, Cohen's $\kappa$ = 0,895) trước khi hòa giải; 14 bất đồng, một nửa là gói khung ghi đang phát triển, được hai người cùng hòa giải. So với nhãn gốc, 188 nhãn được xác nhận, 7 nhãn đổi (3,0\%) và 37 gói chưa xác định (15,9\%), phần lớn là gói giữ chỗ không xem được file (Bảng~\ref{tab:human}). Trong các tên ảo giác đã bị đăng ký, 29 trên 32 là đáng ngờ (90,6\%, CI 75,8--96,8); trong 50 gói thật bị luật cảnh báo, 49 gói có chức năng và không gói nào đáng ngờ (CI 0--7,1), và cả 11 gói giữ chỗ bị cảnh báo đều hợp lệ, nên precision thấp phản ánh cảnh báo nhầm thật chứ không phải gói chiếm tên bị che giấu; không tên đăng ký trước mốc nào đáng ngờ (CI 0--7,1).
+Hai tác giả trùng nhãn ở 218 trên 232 gói (94,0\%, Cohen's $\kappa$ = 0,895) trước khi hòa giải; 14 bất đồng, một nửa là gói khung ghi đang phát triển, được hai người cùng hòa giải. So với nhãn gốc, 188 nhãn được xác nhận, 7 nhãn đổi (3,0\%) và 37 gói chưa xác định (15,9\%), phần lớn là gói giữ chỗ không xem được file (Bảng~\ref{tab:human}). Trong các tên ảo giác đã bị đăng ký, 29 trên 32 là đáng ngờ (90,6\%, CI 75,8--96,8, bootstrap theo cụm 80,6--100); trong 50 gói thật bị luật cảnh báo, 49 gói có chức năng và không gói nào đáng ngờ (CI 0--7,1), và cả 11 gói giữ chỗ bị cảnh báo đều hợp lệ, nên precision thấp phản ánh cảnh báo nhầm thật chứ không phải gói chiếm tên bị che giấu; không tên đăng ký trước mốc nào đáng ngờ (CI 0--7,1).
 
 \begin{table}[tb]
 \caption{Kiểm chứng nhãn bằng người trên mẫu phân tầng (so với nhãn gốc).}
@@ -369,7 +417,7 @@ Tổng & 232 & 188 & 7 & 37 \\
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:content} chấm các bộ phát hiện, ở ngưỡng cố định, theo các nhãn này, lấy gói đáng ngờ làm mẫu dương và bỏ các gói chưa xác định. Luật tìm được 23 trên 29 gói đáng ngờ; trong 6 gói bỏ sót, 3 gói chỉ do phiên bản mô hình cũ gợi ý, mà luật không áp dụng cho chúng. Precision của luật trên mẫu, 27,1\%, không đại diện cho PyPI vì mẫu được lấy phân tầng, nhưng cao hơn mọi bộ phát hiện metadata, vốn gắn cờ gói thật trẻ và bỏ sót phần lớn gói đáng ngờ; bộ phát hiện chỉ dùng tên không gắn cờ gói nào. Vậy trên nhãn không dùng thời gian, luật vẫn giữ ưu thế, với vai trò cảnh báo bất nhất nguồn gốc chứ không phải bộ phát hiện gói độc lập. Bảng~\ref{tab:cm} cho số đếm nhầm lẫn của các bộ phát hiện chính kèm đơn vị đánh giá.
+Bảng~\ref{tab:content} chấm các bộ phát hiện, ở ngưỡng cố định, theo các nhãn này, lấy gói đáng ngờ làm mẫu dương và bỏ các gói chưa xác định. Luật tìm được 23 trên 29 gói đáng ngờ (bootstrap theo cụm 64,3--93,1 cho recall, 17,6--37,2 cho precision); trong 6 gói bỏ sót, 3 gói chỉ do phiên bản mô hình cũ gợi ý, mà luật không áp dụng cho chúng. Precision của luật trên mẫu, 27,1\%, không đại diện cho PyPI vì mẫu được lấy phân tầng, nhưng cao hơn mọi bộ phát hiện metadata, vốn gắn cờ gói thật trẻ và bỏ sót phần lớn gói đáng ngờ; bộ phát hiện chỉ dùng tên không gắn cờ gói nào. Vậy trên nhãn không dùng thời gian, luật vẫn giữ ưu thế, với vai trò cảnh báo bất nhất nguồn gốc chứ không phải bộ phát hiện gói độc lập. Bảng~\ref{tab:cm} cho số đếm nhầm lẫn của các bộ phát hiện chính kèm đơn vị đánh giá.
 
 \begin{table}[tb]
 \caption{Các bộ phát hiện theo nhãn nội dung độc lập (195 gói, 29 đáng ngờ; CI Wilson 95\%; mẫu phân tầng).}
@@ -413,7 +461,7 @@ Luật nguồn gốc, tên đã có & tên & 28 & 14.719 & 25 & 324 & 3 & 14.395
 
 \paragraph{Đạo đức.} Chúng tôi không đăng ký tên nào, không cài đặt hay chạy gói nào được rà soát, và không công bố danh sách tên ảo giác chưa đăng ký; mã nguồn, schema dữ liệu và 32 tên ảo giác đã bị đăng ký được công bố tại \url{https://github.com/nguyen-cong-thanh/slopsquatting-provenance}, còn toàn bộ bộ dữ liệu được cung cấp cho nhà nghiên cứu khi có yêu cầu.
 
-\paragraph{Hạn chế.} Nghiên cứu chỉ xét Python, PyPI, một bộ câu hỏi và một nhà cung cấp suy luận. Mốc không được công bố được chặn trên một cách thận trọng, nhưng mốc chính thức có thể quá sớm (Mistral Small 3.2), làm tăng nhãn đăng ký muộn và dương tính giả. Nhãn chỉ bắt được gói rỗng: gói chiếm tên có mã chạy được mà chưa nằm trong danh sách gói độc hại sẽ bị gán là gói thật. Phần lớn nhãn được rà soát bởi bộ rà soát LLM; hai tác giả chỉ kiểm tra theo nội dung một mẫu phân tầng 232 gói. Số lượng đăng ký là cận dưới (hai ảnh chụp cách nhau 18 ngày). Bất nhất thời gian không chứng minh ý đồ, cũng không chứng minh mô hình không thể tự suy ra một cái tên hợp lý. Khoảng tin cậy Wilson coi các gói là độc lập; tên liên quan hay cùng chủ sở hữu sẽ làm khoảng này rộng hơn. Kết quả phát hiện dựa trên tấn công mô phỏng, không có bộ phát hiện đã công bố làm mốc so sánh, và trên chỉ 28 tên ảo giác đã bị đăng ký được gán nhãn bằng cùng bằng chứng thời gian, nên recall kém chính xác và có phần vòng lặp, còn precision chỉ 6,6\%; luật là cảnh báo bất nhất nguồn gốc, không phải bộ phát hiện mã độc độc lập, và cần biết mô hình gợi ý, ngày phát hành và mốc dữ liệu của nó, điều mà trình quản lý gói hiện chưa có.
+\paragraph{Hạn chế.} Nghiên cứu chỉ xét Python, PyPI, một bộ câu hỏi và một nhà cung cấp suy luận. Mốc không được công bố được chặn trên một cách thận trọng, nhưng mốc chính thức có thể quá sớm (Mistral Small 3.2), làm tăng nhãn đăng ký muộn và dương tính giả. Nhãn chỉ bắt được gói rỗng: gói chiếm tên có mã chạy được mà chưa nằm trong danh sách gói độc hại sẽ bị gán là gói thật. Phần lớn nhãn được rà soát bởi bộ rà soát LLM; hai tác giả chỉ kiểm tra theo nội dung một mẫu phân tầng 232 gói. Số lượng đăng ký là cận dưới (hai ảnh chụp cách nhau 18 ngày). Bất nhất thời gian không chứng minh ý đồ, cũng không chứng minh mô hình không thể tự suy ra một cái tên hợp lý. Khoảng tin cậy Wilson coi các gói là độc lập; bootstrap theo cụm trên chủ sở hữu chung và tên giống nhau cho khoảng có độ rộng tương tự, nhưng có thể còn những phụ thuộc khác (ví dụ chưa xác định được chủ sở hữu của 29 trong 380 tên bị gắn cờ). Kết quả phát hiện dựa trên tấn công mô phỏng, không có bộ phát hiện đã công bố làm mốc so sánh, và trên chỉ 28 tên ảo giác đã bị đăng ký được gán nhãn bằng cùng bằng chứng thời gian, nên recall kém chính xác và có phần vòng lặp, còn precision chỉ 6,6\%; luật là cảnh báo bất nhất nguồn gốc, không phải bộ phát hiện mã độc độc lập, và cần biết mô hình gợi ý, ngày phát hành và mốc dữ liệu của nó, điều mà trình quản lý gói hiện chưa có.
 
 \paragraph{Kết luận.} Chúng tôi giới thiệu bộ dữ liệu gán nhãn theo thời gian gồm 38.792 tên gói do các LLM trọng số mở gợi ý, với 22.881 tên ảo giác chưa đăng ký và 32 gói rỗng đã được xác minh. Ảo giác tập trung và lặp lại qua các mô hình và phiên bản, nên kho gói có thể theo dõi khoảng 1.500 tên nguy hiểm nhất. Bộ phát hiện metadata dựa vào tuổi gói bỏ sót phần lớn tên ảo giác đã bị đăng ký, còn thời gian so với mô hình gợi ý, dùng như luật hay như đặc trưng học máy, chống được việc chờ và mua độ phổ biến; nó cho một cảnh báo giải thích được về sự bất nhất thời gian, không phải bằng chứng đăng ký có ý đồ xấu, và muốn dùng nó, trình quản lý gói cần biết mô hình nào đã gợi ý tên, cùng mốc dữ liệu và ngày phát hành của mô hình. Hướng tiếp theo gồm chụp lại PyPI định kỳ, npm, và danh sách theo dõi đánh giá trên bộ câu hỏi độc lập.
 
