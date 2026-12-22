@@ -1,6 +1,6 @@
 # Hướng dẫn chấm nhãn độc lập (Thành và Hiếu)
 
-**Việc cần làm:** mỗi người tự chấm cùng một danh sách **[số gói: chưa chốt]** gói PyPI, chỉ dựa vào **nội dung gói**. Hai người làm riêng, không bàn với nhau. Mỗi gói mất khoảng 3–5 phút.
+**Việc cần làm:** mỗi người tự chấm cùng một danh sách **232 gói** PyPI, chỉ dựa vào **nội dung gói**. Hai người làm riêng, không bàn với nhau. Mỗi gói mất khoảng 3–5 phút, tổng cộng khoảng 15–16 giờ mỗi người.
 
 **Bạn nhận được:** một file Excel `phieu-<tên bạn>.xlsx`, mỗi dòng một gói.
 - Các cột xám bên trái là thông tin có sẵn: tên gói, link, tóm tắt, README, tác giả, chủ sở hữu, số dòng code. Chỉ để tham khảo.
@@ -14,7 +14,7 @@
 
 1. **Không cài, không tải, không chạy gói.** Chỉ xem trên trình duyệt.
 2. **Không dùng ngày tháng.** Bỏ qua mọi ngày trên trang PyPI ("Released", "Release history"). Không tra gói trong dữ liệu, bài báo hay danh sách 32 gói của nhóm.
-3. **Không bàn với người kia.** [Có cho dùng ChatGPT/Claude khi chấm không: chưa chốt]
+3. **Không bàn với người kia.**
 
 ---
 
