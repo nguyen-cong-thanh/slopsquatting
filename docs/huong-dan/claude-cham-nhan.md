@@ -79,4 +79,4 @@ File này dành cho phiên Claude Code chạy bằng `claude --chrome` trên má
 ## Kết thúc phiên
 
 - Khi người chấm nói dừng, hoặc phiếu đã xong: báo số dòng đã chấm trên tổng số.
-- Nếu phiếu đã xong hết: nhắc người chấm commit và push đúng file phiếu của mình, không kèm file nào khác.
+- Nếu phiếu đã xong hết: nhắc người chấm commit đúng file phiếu của mình (không kèm file nào khác) rồi chạy `git push origin HEAD:cham-<tên>`.

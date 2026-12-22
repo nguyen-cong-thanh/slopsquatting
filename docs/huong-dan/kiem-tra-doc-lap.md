@@ -10,7 +10,7 @@
 
 Tên là `thanh` hoặc `hieu`. Mỗi dòng là một gói; Claude điền các cột trống theo quyết định của bạn.
 
-**Hạn:** xong và push file trước **sáng 24/12**.
+**Hạn:** xong và đẩy file lên trước **sáng 24/12**.
 
 ---
 
@@ -27,9 +27,9 @@ Tên là `thanh` hoặc `hieu`. Mỗi dòng là một gói; Claude điền các 
    curl -fsSL https://claude.ai/install.sh | bash
    claude        # gõ /login, đăng nhập, rồi /exit
    ```
-4. **Lấy repo về:**
+4. **Lấy repo về** (bản có phiếu nằm trên máy chủ, chưa lên GitHub):
    ```
-   git clone git@github.com:nguyen-cong-thanh/slopsquatting.git   # hoặc: cd slopsquatting && git pull
+   git clone <user>@<máy chủ>:/home/thanhnc/developments/master-road/slopsquatting
    ```
 
 ## Mỗi lần làm
@@ -51,7 +51,7 @@ Tên là `thanh` hoặc `hieu`. Mỗi dòng là một gói; Claude điền các 
 
    Claude chỉ ghi vào phiếu sau khi bạn trả lời.
 5. Nghỉ giữa chừng thì gõ `/exit`. Lần sau làm lại bước 1–3, nhưng đổi tên file thành `phieu-<tên>.csv`. Claude sẽ tiếp tục từ dòng còn trống đầu tiên.
-6. **Xong cả 232 dòng thì commit và push file của mình.** Không mở phiếu của người kia trước khi cả hai cùng xong.
+6. **Xong cả 232 dòng thì commit file của mình và đẩy lên nhánh riêng:** `git push origin HEAD:cham-<tên>`. Không mở phiếu của người kia trước khi cả hai cùng xong.
 
 ---
 
@@ -127,7 +127,7 @@ Rồi điền thêm 3 cột:
 
 1. **23/12 sáng, 30 phút:** mỗi người chấm 5 gói trong file `thu-<tên>.csv` (không nằm trong 232 gói chính). Sau đó hai người so kết quả, thống nhất cách hiểu tiêu chí. Từ đây **không bàn nữa**.
 2. **23/12:** mỗi người tự chấm hết các dòng trong phiếu của mình.
-3. **Sáng 24/12:** commit và push file của mình. Đã push thì không sửa nữa.
+3. **Sáng 24/12:** đẩy file lên nhánh `cham-<tên>` (bước 6 ở trên). Đã đẩy thì không sửa nữa.
 4. **Trưa 24/12, khoảng 1 giờ:** hai người họp xem các gói chấm khác nhau (Claude sẽ lập danh sách). Thống nhất nhãn cuối cho từng gói; không thống nhất được thì ghi "Chưa xác định".
 
 Phần còn lại (tính độ đồng thuận, bảng số liệu, viết vào bài) Claude làm.
