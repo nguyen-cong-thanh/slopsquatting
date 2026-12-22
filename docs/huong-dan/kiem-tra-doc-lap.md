@@ -1,12 +1,57 @@
 # Hướng dẫn chấm nhãn độc lập (Thành và Hiếu)
 
-**Việc cần làm:** mỗi người tự chấm cùng một danh sách **232 gói** PyPI, chỉ dựa vào **nội dung gói**. Hai người làm riêng, không bàn với nhau. Mỗi gói mất khoảng 3–5 phút, tổng cộng khoảng 15–16 giờ mỗi người.
+**Việc cần làm:** mỗi người tự chấm cùng một danh sách **232 gói** PyPI, chỉ dựa vào **nội dung gói**. Hai người làm riêng, không bàn với nhau.
+- Claude mở trang gói trên Chrome, đọc file và gợi ý. **Bạn xem trực tiếp trên màn hình và quyết định.**
+- Mỗi gói mất khoảng 2–3 phút.
 
-**Bạn nhận được:** một file Excel `phieu-<tên bạn>.xlsx`, mỗi dòng một gói.
-- Các cột xám bên trái là thông tin có sẵn: tên gói, link, tóm tắt, README, tác giả, chủ sở hữu, số dòng code. Chỉ để tham khảo.
-- Các cột vàng bên phải là cột bạn điền. Hầu hết đã có danh sách chọn sẵn.
+**File của bạn** (trong repo):
+- `review/doc-lap/thu-<tên>.csv`: 5 gói chấm thử.
+- `review/doc-lap/phieu-<tên>.csv`: 232 gói chính.
 
-**Hạn:** gửi lại file trước **sáng 24/12**.
+Tên là `thanh` hoặc `hieu`. Mỗi dòng là một gói; Claude điền các cột trống theo quyết định của bạn.
+
+**Hạn:** xong và push file trước **sáng 24/12**.
+
+---
+
+## Cài đặt (một lần, trên máy có màn hình; Linux thường được, WSL thì không)
+
+1. **Cài Google Chrome** (Chromium, Edge, Brave cũng được). Trên Kali:
+   ```
+   wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+   sudo apt install ./google-chrome-stable_current_amd64.deb
+   ```
+2. **Cài tiện ích "Claude in Chrome"** từ Chrome Web Store, rồi đăng nhập bằng **cùng tài khoản claude.ai** với Claude Code. Cần gói Pro hoặc Max; API key không dùng được.
+3. **Cài Claude Code** (bỏ qua nếu đã có), rồi đăng nhập:
+   ```
+   curl -fsSL https://claude.ai/install.sh | bash
+   claude        # gõ /login, đăng nhập, rồi /exit
+   ```
+4. **Lấy repo về:**
+   ```
+   git clone git@github.com:nguyen-cong-thanh/slopsquatting.git   # hoặc: cd slopsquatting && git pull
+   ```
+
+## Mỗi lần làm
+
+1. Mở Chrome.
+2. Trong thư mục repo, chạy:
+   ```
+   claude --chrome
+   ```
+   Gõ `/chrome` để kiểm tra; dòng Status phải là **Enabled**. Nếu Claude hỏi quyền vào `inspector.pypi.io` và `pypi.org`, chọn cho phép cả phiên.
+3. Dán câu lệnh sau, thay `thanh` bằng tên bạn:
+   ```
+   Đọc docs/huong-dan/claude-cham-nhan.md rồi làm đúng theo đó. Người chấm: thanh. Bắt đầu với file thử review/doc-lap/thu-thanh.csv.
+   ```
+4. Với mỗi gói, Claude mở trang trên Chrome, tóm tắt điều thấy được và gợi ý từng cột. Bạn trả lời:
+   - **"ok"** để đồng ý;
+   - hoặc nói cột nào sửa thành gì (ví dụ "code là Khung, nhãn Chưa xác định");
+   - hoặc **"mở file X"** để xem thêm.
+
+   Claude chỉ ghi vào phiếu sau khi bạn trả lời.
+5. Nghỉ giữa chừng thì gõ `/exit`. Lần sau làm lại bước 1–3, nhưng đổi tên file thành `phieu-<tên>.csv`. Claude sẽ tiếp tục từ dòng còn trống đầu tiên.
+6. **Xong cả 232 dòng thì commit và push file của mình.** Không mở phiếu của người kia trước khi cả hai cùng xong.
 
 ---
 
@@ -18,9 +63,11 @@
 
 ---
 
-## Chấm một gói: điền các cột vàng theo thứ tự
+## Tiêu chí chấm (Claude dùng để gợi ý, bạn dùng để quyết định)
 
-Mở link **Inspector** ở cột `link_inspector`. Chọn phiên bản mới nhất, rồi chọn file `.whl` (không có thì chọn `.tar.gz`). Bấm vào từng file `.py` để đọc.
+### Chấm một gói
+
+Mở link **Inspector** ở cột `link_inspector`. Chọn phiên bản mới nhất, rồi chọn file `.whl` (không có thì chọn `.tar.gz`). Đọc từng file `.py`. Xem tóm tắt, README và chủ sở hữu trên link PyPI ở cột `link_pypi`.
 
 **Phần 1. Nội dung gói**
 
@@ -78,9 +125,9 @@ Rồi điền thêm 3 cột:
 
 ## Thứ tự làm
 
-1. **23/12 sáng, 30 phút, hai người cùng làm:** chấm thử 5 gói mẫu (file `thu.xlsx`, không nằm trong danh sách chính). So kết quả, thống nhất cách hiểu. Sau đó **không bàn nữa**.
+1. **23/12 sáng, 30 phút:** mỗi người chấm 5 gói trong file `thu-<tên>.csv` (không nằm trong 232 gói chính). Sau đó hai người so kết quả, thống nhất cách hiểu tiêu chí. Từ đây **không bàn nữa**.
 2. **23/12:** mỗi người tự chấm hết các dòng trong phiếu của mình.
-3. **Sáng 24/12:** gửi file. Đã gửi thì không sửa nữa.
+3. **Sáng 24/12:** commit và push file của mình. Đã push thì không sửa nữa.
 4. **Trưa 24/12, khoảng 1 giờ:** hai người họp xem các gói chấm khác nhau (Claude sẽ lập danh sách). Thống nhất nhãn cuối cho từng gói; không thống nhất được thì ghi "Chưa xác định".
 
 Phần còn lại (tính độ đồng thuận, bảng số liệu, viết vào bài) Claude làm.
