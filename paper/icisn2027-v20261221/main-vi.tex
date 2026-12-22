@@ -60,9 +60,9 @@ Bài báo giải quyết cả hai vấn đề cho PyPI và các mô hình trọn
 \caption{So sánh với các nghiên cứu gần nhất.}
 \label{tab:related}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.22\textwidth}p{0.36\textwidth}p{0.14\textwidth}@{}}
 \toprule
 Nghiên cứu & Trọng tâm & Cách tiếp cận chính & Thời gian theo mô hình \\
 \midrule
@@ -106,7 +106,7 @@ Bài này & Ảo giác đã bị đăng ký & Tám nhãn theo thời gian, cản
 \caption{Trạng thái trên kho gói của 38.792 tên lúc truy vấn ($t_q$: câu trả lời đầu tiên gợi ý tên; $t_u$: lần tải lên đầu tiên).}
 \label{tab:status}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -155,8 +155,8 @@ Giữ chỗ, chỉ có metadata & 381 & Ảo giác đã bị đăng ký$^{a}$ & 
 \caption{Các giai đoạn rà soát tên cần phán đoán.}
 \label{tab:review}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrl@{}}
 \toprule
 Giai đoạn & Số tên & Cách rà soát \\
@@ -261,8 +261,8 @@ Gán nhãn & quy trình viết sẵn cho rà soát LLM và cho kiểm tra nội 
 \caption{Kết quả các bộ phát hiện. Bộ phát hiện học máy lấy ngưỡng ở 1\% dương tính giả (DTG) trên mẫu âm validation; DTG đo trên mẫu âm kiểm thử (gói thật và gói trước mốc do mô hình gợi ý). Các luật dùng ngưỡng cố định.}
 \label{tab:detector}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Bộ phát hiện & AUC & Phát hiện & DTG & Đã đăng ký & KTC 95\% \\
@@ -298,8 +298,8 @@ Chỉ dựa vào tên, $n$-gram ký tự đạt AUC 0,778 và phát hiện 21,0\
 \caption{Kết quả theo nhóm tuổi gói với ngưỡng cố định (metadata: GB chỉ dùng metadata; luật: luật nguồn gốc, gộp theo tên). RH: ảo giác đã bị đăng ký; MP: gói chiếm tên mô phỏng; Âm: gói thật trong tập kiểm thử do mô hình gợi ý; Mới: gói thật mới đăng ký. Recall của RH ghi N/A khi nhóm không có mẫu.}
 \label{tab:age}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
  & \multicolumn{3}{c}{RH} & \multicolumn{2}{c}{MP} & \multicolumn{3}{c}{Âm} & Mới \\
@@ -354,8 +354,8 @@ Hai tác giả trùng nhãn ở 218 trên 232 gói (94,0\%, Cohen's $\kappa$ = 0
 \caption{Kiểm chứng nhãn bằng người trên mẫu phân tầng (so với nhãn gốc).}
 \label{tab:human}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Nhóm & Đã kiểm & Xác nhận & Đổi nhãn & Chưa xác định \\
@@ -375,8 +375,8 @@ Bảng~\ref{tab:content} chấm các bộ phát hiện, ở ngưỡng cố đị
 \caption{Các bộ phát hiện theo nhãn nội dung độc lập (195 gói, 29 đáng ngờ; CI Wilson 95\%; mẫu phân tầng).}
 \label{tab:content}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Bộ phát hiện & TP & FP & FN & Recall (\%) [CI] & Precision (\%) [CI] & F1 \\
@@ -394,8 +394,8 @@ Luật nguồn gốc & 23 & 62 & 6 & 79,3 [61,6; 90,2] & 27,1 [18,8; 37,3] & 0,4
 \caption{Số đếm nhầm lẫn theo đơn vị đánh giá. Luật gắn cờ mẫu dương mô phỏng theo cách dựng; dòng cuối lấy 28 tên ảo giác đã bị đăng ký làm mẫu dương và các tên đã có khác do mô hình hiện hành gợi ý làm mẫu âm (bỏ 31 tên chưa chắc chắn bị gắn cờ; tính cả chúng thì precision là 6,6\%).}
 \label{tab:cm}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Bộ phát hiện & Đơn vị & Dương & Âm & TP & FP & FN & TN \\

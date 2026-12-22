@@ -48,9 +48,9 @@ This paper addresses both problems for PyPI and open-weight models. Its contribu
 \caption{Comparison with the closest studies.}
 \label{tab:related}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.22\textwidth}p{0.36\textwidth}p{0.14\textwidth}@{}}
 \toprule
 Study & Focus & Main approach & Model-specific timing \\
 \midrule
@@ -94,7 +94,7 @@ This work & Registered hallucinations & Eight time-aware labels, provenance warn
 \caption{Registry status of the 38,792 names at query time ($t_q$: first response suggesting the name; $t_u$: first upload).}
 \label{tab:status}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -143,8 +143,8 @@ Placeholder, metadata-only & 381 & Registered hallucination$^{a}$ & 32 \\
 \caption{Review stages for the names that needed judgment.}
 \label{tab:review}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrl@{}}
 \toprule
 Stage & Names & Mechanism \\
@@ -249,8 +249,8 @@ Annotation & written protocols for LLM review and for the two-author content che
 \caption{Detector results. Learned detectors are thresholded at one percent false positives (FP) on validation negatives; FP is measured on test negatives (genuine and pre-cutoff packages suggested by the models). The rules have fixed thresholds.}
 \label{tab:detector}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Detector & AUC & Detected & FP & Reg.\ hall. & 95\% CI \\
@@ -286,8 +286,8 @@ From the name alone, character $n$-grams reach an AUC of 0.778 and detect 21.0 p
 \caption{Age-stratified results with fixed thresholds (metadata: metadata-only GB; rule: provenance rule, aggregated per name). RH: registered hallucinations; Sim.: simulated squats; Neg.: genuine test packages suggested by the models; New: newly registered genuine packages. Recall of RH is N/A when the interval has none.}
 \label{tab:age}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
  & \multicolumn{3}{c}{RH} & \multicolumn{2}{c}{Sim.} & \multicolumn{3}{c}{Neg.} & New \\
@@ -342,8 +342,8 @@ The two authors agreed on 218 of the 232 packages (94.0 percent, Cohen's $\kappa
 \caption{Human validation of the labels on the stratified sample (relative to the original label).}
 \label{tab:human}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Category & Reviewed & Confirmed & Relabeled & Indeterminate \\
@@ -363,8 +363,8 @@ Table~\ref{tab:content} scores the detectors, at their fixed thresholds, against
 \caption{Detectors against the independent content labels (195 packages, 29 suspicious; Wilson 95\% CI; stratified sample).}
 \label{tab:content}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Detector & TP & FP & FN & Recall (\%) [CI] & Precision (\%) [CI] & F1 \\
@@ -382,8 +382,8 @@ Provenance rule & 23 & 62 & 6 & 79.3 [61.6, 90.2] & 27.1 [18.8, 37.3] & 0.40 \\
 \caption{Confusion counts by evaluation unit. Simulated positives are flagged by the rule by construction; the last row uses the 28 registered hallucinations as positives and the other existing names suggested by the current models as negatives (31 flagged uncertain names excluded; with them, precision is 6.6 percent).}
 \label{tab:cm}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 Detector & Unit & Pos. & Neg. & TP & FP & FN & TN \\
