@@ -1,6 +1,6 @@
 # Hướng dẫn chấm nhãn độc lập (Thành và Hiếu)
 
-**Việc cần làm:** mỗi người tự chấm cùng một danh sách **102 gói** PyPI, chỉ dựa vào **nội dung gói**. Hai người làm riêng, không bàn với nhau. Mỗi gói mất khoảng 3–5 phút, tổng cộng khoảng 7 giờ mỗi người.
+**Việc cần làm:** mỗi người tự chấm cùng một danh sách **[số gói: chưa chốt]** gói PyPI, chỉ dựa vào **nội dung gói**. Hai người làm riêng, không bàn với nhau. Mỗi gói mất khoảng 3–5 phút.
 
 **Bạn nhận được:** một file Excel `phieu-<tên bạn>.xlsx`, mỗi dòng một gói.
 - Các cột xám bên trái là thông tin có sẵn: tên gói, link, tóm tắt, README, tác giả, chủ sở hữu, số dòng code. Chỉ để tham khảo.
@@ -14,7 +14,7 @@
 
 1. **Không cài, không tải, không chạy gói.** Chỉ xem trên trình duyệt.
 2. **Không dùng ngày tháng.** Bỏ qua mọi ngày trên trang PyPI ("Released", "Release history"). Không tra gói trong dữ liệu, bài báo hay danh sách 32 gói của nhóm.
-3. **Không bàn với người kia, không hỏi ChatGPT/Claude.**
+3. **Không bàn với người kia.** [Có cho dùng ChatGPT/Claude khi chấm không: chưa chốt]
 
 ---
 
@@ -77,8 +77,8 @@ Rồi điền thêm 3 cột:
 
 ## Thứ tự làm
 
-1. **23/12 sáng, 30 phút, hai người cùng làm:** chấm thử 5 gói mẫu (file `thu.xlsx`, không nằm trong 102 gói). So kết quả, thống nhất cách hiểu. Sau đó **không bàn nữa**.
-2. **23/12:** mỗi người tự chấm hết 102 dòng trong phiếu của mình.
+1. **23/12 sáng, 30 phút, hai người cùng làm:** chấm thử 5 gói mẫu (file `thu.xlsx`, không nằm trong danh sách chính). So kết quả, thống nhất cách hiểu. Sau đó **không bàn nữa**.
+2. **23/12:** mỗi người tự chấm hết các dòng trong phiếu của mình.
 3. **Sáng 24/12:** gửi file. Đã gửi thì không sửa nữa.
 4. **Trưa 24/12, khoảng 1 giờ:** hai người họp xem các gói chấm khác nhau (Claude sẽ lập danh sách). Thống nhất nhãn cuối cho từng gói; không thống nhất được thì ghi "Chưa xác định".
 
