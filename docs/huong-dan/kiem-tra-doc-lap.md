@@ -18,29 +18,30 @@
 
 ---
 
-## Chấm một gói: trả lời 5 câu, mỗi câu là một cột
+## Chấm một gói: điền các cột vàng theo thứ tự
 
 Mở link **Inspector** ở cột `link_inspector`. Chọn phiên bản mới nhất, rồi chọn file `.whl` (không có thì chọn `.tar.gz`). Bấm vào từng file `.py` để đọc.
+
+**Phần 1. Nội dung gói**
 
 | Cột | Câu hỏi | Chọn |
 |---|---|---|
 | `xem_duoc` | Có xem được file trong gói không? | Có / Không (không còn file, lỗi 404) |
 | `code` | Code trong gói là gì? (bỏ qua `setup.py`, `tests/`) | **Thật**: làm được một việc cụ thể, thường từ khoảng 20 dòng; một hàm ngắn làm đúng việc cũng tính<br>**Khung**: chỉ code mẫu (`hello()`, `pass`, chỉ có `__version__`)<br>**Rỗng**: không có code |
 | `khop_mo_ta` | Code có làm đúng việc mà tóm tắt hoặc README nói không? | Có / Không / Chưa rõ |
-| `giu_cho` | Có ghi rõ là gói giữ chỗ **hợp lệ** không? Ví dụ "đã chuyển sang gói X, hãy cài X", do chủ dự án liên quan giữ, hoặc gói bảo mật ghi rõ là vô hại. | Có / Không |
-| `dau_hieu` | Có dấu hiệu đáng ngờ nào? Ghi mã, cách nhau bằng dấu phẩy; không có thì để trống. | xem bảng mã bên dưới |
+| `giu_cho_hop_le` | Có ghi rõ là gói giữ chỗ **hợp lệ** không? Ví dụ "đã chuyển sang gói X, hãy cài X", do chủ dự án liên quan giữ, hoặc gói bảo mật ghi rõ là vô hại. | Có / Không |
 
-**Bảng mã dấu hiệu:**
+**Phần 2. Dấu hiệu đáng ngờ:** mỗi dấu hiệu một cột, chọn **Có** nếu thấy, không thấy thì để trống.
 
-| Mã | Khi nào ghi |
+| Cột | Chọn Có khi |
 |---|---|
-| T | Mô tả là câu mẫu ("Add your description here") hoặc trống |
-| G | "Name reserved", "coming soon" mà không có dự án nào |
-| A | Không có tên tác giả thật, email, trang chủ hay kho mã |
-| O | Chủ sở hữu có nhiều gói rỗng hoặc tên lung tung khác (bấm vào tên chủ trên trang PyPI để xem) |
-| B | Chép tên, mô tả hoặc tác giả của một gói nổi tiếng |
-| X | Code tải hoặc chạy thứ gì từ Internet khi cài, hoặc code bị làm rối (chỉ đọc, không chạy) |
-| K | Code làm việc khác hẳn mô tả |
+| `mo_ta_mau` | Mô tả là câu mẫu ("Add your description here") hoặc trống |
+| `chi_giu_ten` | Ghi "name reserved", "coming soon" mà không có dự án nào |
+| `khong_danh_tinh` | Không có tên tác giả thật, email, trang chủ hay kho mã |
+| `chu_nhieu_goi_rong` | Chủ sở hữu có nhiều gói rỗng hoặc tên lung tung khác (bấm vào tên chủ trên trang PyPI để xem) |
+| `chep_goi_khac` | Chép tên, mô tả hoặc tác giả của một gói nổi tiếng |
+| `tai_chay_ma_ngoai` | Code tải hoặc chạy thứ gì từ Internet khi cài, hoặc code bị làm rối (chỉ đọc, không chạy) |
+| `khac_mo_ta` | Code làm việc khác hẳn mô tả |
 
 ---
 
@@ -52,10 +53,10 @@ Mở link **Inspector** ở cột `link_inspector`. Chọn phiên bản mới nh
 |---|---|
 | `xem_duoc` = Không | **Chưa xác định** |
 | `code` = Thật và `khop_mo_ta` = Có | **Có chức năng** |
-| `code` = Thật và `khop_mo_ta` = Không | **Đáng ngờ** nếu có mã B, X hoặc K; ngược lại **Chưa xác định** |
-| `code` = Khung/Rỗng và `giu_cho` = Có | **Giữ chỗ hợp lệ** |
-| `code` = Khung/Rỗng và có ít nhất 1 mã dấu hiệu | **Đáng ngờ** |
-| `code` = Khung/Rỗng và không có mã nào | **Chưa xác định** |
+| `code` = Thật và `khop_mo_ta` = Không | **Đáng ngờ** nếu `chep_goi_khac`, `tai_chay_ma_ngoai` hoặc `khac_mo_ta` = Có; ngược lại **Chưa xác định** |
+| `code` = Khung/Rỗng và `giu_cho_hop_le` = Có | **Giữ chỗ hợp lệ** |
+| `code` = Khung/Rỗng và có ít nhất 1 cột dấu hiệu = Có | **Đáng ngờ** |
+| `code` = Khung/Rỗng và không có cột dấu hiệu nào = Có | **Chưa xác định** |
 
 Rồi điền thêm 3 cột:
 - `tin_cay`: Cao / Vừa / Thấp.
@@ -66,12 +67,12 @@ Rồi điền thêm 3 cột:
 
 ## Ví dụ (tên giả)
 
-| Gói | Thấy gì | Điền | Nhãn |
+| Gói | Thấy gì | Dấu hiệu chọn Có | Nhãn |
 |---|---|---|---|
-| `colorconv-demo` | Hàm `hex_to_rgb` 12 dòng, README "convert hex colors to RGB" | Có, Thật, Có, Không, (trống) | Có chức năng |
-| `fastgraphx` | `__init__.py` rỗng, tóm tắt "Add your short description here", không tác giả, chủ có 6 gói rỗng khác | Có, Rỗng, Chưa rõ, Không, T,A,O | Đáng ngờ |
-| `oldname-py` | Không code, README "đã đổi thành `newname`, hãy cài `newname`", cùng chủ với `newname` | Có, Rỗng, Chưa rõ, Có, (trống) | Giữ chỗ hợp lệ |
-| `tinyutil` | `__init__.py` rỗng, README rõ ràng, có tác giả và email, không gì khác | Có, Rỗng, Chưa rõ, Không, (trống) | Chưa xác định |
+| `colorconv-demo` | Hàm `hex_to_rgb` 12 dòng, README "convert hex colors to RGB" | (không có) | Có chức năng |
+| `fastgraphx` | `__init__.py` rỗng, tóm tắt "Add your short description here", không tác giả, chủ có 6 gói rỗng khác | `mo_ta_mau`, `khong_danh_tinh`, `chu_nhieu_goi_rong` | Đáng ngờ |
+| `oldname-py` | Không code, README "đã đổi thành `newname`, hãy cài `newname`", cùng chủ với `newname` (`giu_cho_hop_le` = Có) | (không có) | Giữ chỗ hợp lệ |
+| `tinyutil` | `__init__.py` rỗng, README rõ ràng, có tác giả và email, không gì khác | (không có) | Chưa xác định |
 
 ---
 
