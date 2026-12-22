@@ -27,9 +27,9 @@ Tên là `thanh` hoặc `hieu`. Mỗi dòng là một gói; Claude điền các 
    curl -fsSL https://claude.ai/install.sh | bash
    claude        # gõ /login, đăng nhập, rồi /exit
    ```
-4. **Lấy repo về** (bản có phiếu nằm trên máy chủ, chưa lên GitHub):
+4. **Lấy repo về:**
    ```
-   git clone <user>@<máy chủ>:/home/thanhnc/developments/master-road/slopsquatting
+   git clone git@github.com:nguyen-cong-thanh/slopsquatting.git   # đã có thì: cd slopsquatting && git pull
    ```
 
 ## Mỗi lần làm
