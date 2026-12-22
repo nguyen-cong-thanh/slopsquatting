@@ -1,0 +1,233 @@
+id,ten_goi,nhan_thanh,nhan_hieu,nhan_chot,tin_cay_chot,hoa_giai
+G001,django-postgres,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G002,python-markdown,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G003,markdown,Có chức năng,Có chức năng,Có chức năng,,False
+G004,radare2,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G005,nteract,Có chức năng,Có chức năng,Có chức năng,,False
+G006,maltego,Có chức năng,Có chức năng,Có chức năng,,False
+G007,gptcache,Có chức năng,Có chức năng,Có chức năng,,False
+G008,dynamodb-local,Có chức năng,Có chức năng,Có chức năng,,False
+G009,rgb2hex,Có chức năng,Có chức năng,Có chức năng,,False
+G010,buildkite-sdk,Có chức năng,Có chức năng,Có chức năng,,False
+G011,django-db-utils,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G012,usethis,Có chức năng,Có chức năng,Có chức năng,,False
+G013,firebase-remote-config,Có chức năng,Có chức năng,Có chức năng,,False
+G014,pyroscope,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G015,selenium-stealth,Có chức năng,Có chức năng,Có chức năng,,False
+G016,bin2hex,Có chức năng,Có chức năng,Có chức năng,,False
+G017,opentelemetry-instrumentation-threading,Có chức năng,Có chức năng,Có chức năng,,False
+G018,aws-cdk-aws-apigatewayv2-alpha,Có chức năng,Có chức năng,Có chức năng,,False
+G019,baremetal,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G020,ggraph,Có chức năng,Có chức năng,Có chức năng,,False
+G021,qemu,Giữ chỗ hợp lệ,Đáng ngờ,Giữ chỗ hợp lệ,Vừa,True
+G022,pyuikit,Có chức năng,Có chức năng,Có chức năng,,False
+G023,subtyping,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G024,chess-variant,Có chức năng,Có chức năng,Có chức năng,,False
+G025,pymeshlab,Có chức năng,Có chức năng,Có chức năng,,False
+G026,fireblocks-sdk,Có chức năng,Có chức năng,Có chức năng,,False
+G027,pytest-skip,Có chức năng,Có chức năng,Có chức năng,,False
+G028,mypyc,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G029,databind-json,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G030,testinfra,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G031,django-silky,Có chức năng,Có chức năng,Có chức năng,,False
+G032,pywinservice,Có chức năng,Chưa xác định,Có chức năng,Vừa,True
+G033,tailer,Có chức năng,Có chức năng,Có chức năng,,False
+G034,stdlib,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G035,seth,Có chức năng,Có chức năng,Có chức năng,,False
+G036,reconcilers,Có chức năng,Có chức năng,Có chức năng,,False
+G037,deprecated,Có chức năng,Có chức năng,Có chức năng,,False
+G038,vvp,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G039,pytest-faulthandler,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G040,shopware-api-client,Có chức năng,Có chức năng,Có chức năng,,False
+G041,django-project-template,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G042,django-markdownit,Có chức năng,Có chức năng,Có chức năng,,False
+G043,jupyterhub-dummyauthenticator,Có chức năng,Có chức năng,Có chức năng,,False
+G044,pytest-plugins,Có chức năng,Có chức năng,Có chức năng,,False
+G045,pytorch-geometric,Giữ chỗ hợp lệ,Có chức năng,Giữ chỗ hợp lệ,Vừa,True
+G046,click-repl,Có chức năng,Có chức năng,Có chức năng,,False
+G047,cscope,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G048,cmq,Có chức năng,Có chức năng,Có chức năng,,False
+G049,runtypes,Có chức năng,Có chức năng,Có chức năng,,False
+G050,acme-client,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G051,snowman,Có chức năng,Có chức năng,Có chức năng,,False
+G052,emotion,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G053,currying,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G054,nyc,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G055,dns-query,Có chức năng,Có chức năng,Có chức năng,,False
+G056,conda-token,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G057,pywebkitgtk,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G058,precheck,Có chức năng,Có chức năng,Có chức năng,,False
+G059,plaid,Có chức năng,Có chức năng,Có chức năng,,False
+G060,j,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G061,pscl,Có chức năng,Có chức năng,Có chức năng,,False
+G062,pyuac,Có chức năng,Có chức năng,Có chức năng,,False
+G063,pytest-unity,Có chức năng,Có chức năng,Có chức năng,,False
+G064,geotab,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G065,sqlalchemy-schema,Có chức năng,Có chức năng,Có chức năng,,False
+G066,raster,Có chức năng,Có chức năng,Có chức năng,,False
+G067,arrows,Có chức năng,Có chức năng,Có chức năng,,False
+G068,nivo,Có chức năng,Có chức năng,Có chức năng,,False
+G069,pipelinewise-tap-mysql,Có chức năng,Có chức năng,Có chức năng,,False
+G070,grpc,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G071,find,Có chức năng,Có chức năng,Có chức năng,,False
+G072,jsx,Có chức năng,Có chức năng,Có chức năng,,False
+G073,aws-cdk-aws-lambda,Có chức năng,Có chức năng,Có chức năng,,False
+G074,azure-mgmt-servicelinker,Có chức năng,Có chức năng,Có chức năng,,False
+G075,azureml-contrib-pipeline-steps,Có chức năng,Có chức năng,Có chức năng,,False
+G076,alex,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G077,nyquist,Có chức năng,Có chức năng,Có chức năng,,False
+G078,biometrics,Có chức năng,Có chức năng,Có chức năng,,False
+G079,miri,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G080,cabal,Có chức năng,Có chức năng,Có chức năng,,False
+G081,nest-asyncio,Có chức năng,Có chức năng,Có chức năng,,False
+G082,dask-array,Có chức năng,Có chức năng,Có chức năng,,False
+G083,sphinx-pydata-theme,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G084,cppast,Có chức năng,Có chức năng,Có chức năng,,False
+G085,ensembl-rest-client,Có chức năng,Có chức năng,Có chức năng,,False
+G086,python-money,Có chức năng,Có chức năng,Có chức năng,,False
+G087,symlink,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G088,alexandria,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G089,powerbi-api,Có chức năng,Có chức năng,Có chức năng,,False
+G090,lobstr,Có chức năng,Có chức năng,Có chức năng,,False
+G091,google-cloud-tasks,Có chức năng,Có chức năng,Có chức năng,,False
+G092,tkwidgets,Có chức năng,Có chức năng,Có chức năng,,False
+G093,azure-maps-weather,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G094,combine,Có chức năng,Có chức năng,Có chức năng,,False
+G095,aws-cdk-aws-sns,Có chức năng,Có chức năng,Có chức năng,,False
+G096,godot-python,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G097,pathlib3,Có chức năng,Có chức năng,Có chức năng,,False
+G098,restructuredtext,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G099,c8,Đáng ngờ,Chưa xác định,Đáng ngờ,Cao,True
+G100,edn,Chưa xác định,Đáng ngờ,Chưa xác định,Vừa,True
+G101,py-multibase,Có chức năng,Có chức năng,Có chức năng,,False
+G102,asyncio-mongo,Có chức năng,Có chức năng,Có chức năng,,False
+G103,large-image-source-zarr,Có chức năng,Có chức năng,Có chức năng,,False
+G104,motor,Có chức năng,Có chức năng,Có chức năng,,False
+G105,spacy-coref,Có chức năng,Có chức năng,Có chức năng,,False
+G106,menuinst,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G107,groovy,Có chức năng,Đáng ngờ,Có chức năng,Cao,True
+G108,shacl,Có chức năng,Có chức năng,Có chức năng,,False
+G109,bcd,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G110,torch-model-archiver,Có chức năng,Có chức năng,Có chức năng,,False
+G111,nodriver,Có chức năng,Có chức năng,Có chức năng,,False
+G112,odoo,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G113,pytorch-lightning-bolts,Có chức năng,Có chức năng,Có chức năng,,False
+G114,common-logging,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G115,django-solr-search,Có chức năng,Có chức năng,Có chức năng,,False
+G116,swagger,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G117,python-docs,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G118,ansible-builder,Có chức năng,Có chức năng,Có chức năng,,False
+G119,benefits,Có chức năng,Có chức năng,Có chức năng,,False
+G120,keys,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G121,latexmk,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G122,documentcloud,Có chức năng,Có chức năng,Có chức năng,,False
+G123,pytest-environment,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G124,dom,Có chức năng,Có chức năng,Có chức năng,,False
+G125,keystoneclient,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G126,rocm,Giữ chỗ hợp lệ,Đáng ngờ,Giữ chỗ hợp lệ,Cao,True
+G127,geode,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G128,python-yara,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G129,azure-ai-documentintelligence,Có chức năng,Có chức năng,Có chức năng,,False
+G130,neo4j,Có chức năng,Có chức năng,Có chức năng,,False
+G131,ns2,Có chức năng,Chưa xác định,Có chức năng,Vừa,True
+G132,parser,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G133,garden,Có chức năng,Có chức năng,Có chức năng,,False
+G134,pydeequ,Có chức năng,Có chức năng,Có chức năng,,False
+G135,manpage,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G136,xdotool,Có chức năng,Có chức năng,Có chức năng,,False
+G137,packagekit,Đáng ngờ,Chưa xác định,Đáng ngờ,Vừa,True
+G138,pyswift,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G139,neurokit2,Có chức năng,Có chức năng,Có chức năng,,False
+G140,jupyterlab,Có chức năng,Có chức năng,Có chức năng,,False
+G141,mypy-boto3,Có chức năng,Có chức năng,Có chức năng,,False
+G142,conda-smithy,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G143,snakemake-interface-report-plugins,Có chức năng,Có chức năng,Có chức năng,,False
+G144,pythoncard,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G145,tailwind,Có chức năng,Có chức năng,Có chức năng,,False
+G146,types-awscrt,Có chức năng,Có chức năng,Có chức năng,,False
+G147,margins,Chưa xác định,Đáng ngờ,Chưa xác định,Vừa,True
+G148,debug-tracer,Có chức năng,Có chức năng,Có chức năng,,False
+G149,torchfx,Có chức năng,Có chức năng,Có chức năng,,False
+G150,ipython-utils,Có chức năng,Có chức năng,Có chức năng,,False
+G151,util,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G152,bluetooth-data-tools,Có chức năng,Có chức năng,Có chức năng,,False
+G153,pyrtf,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G154,pytesser,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G155,openvino-tokenizers,Có chức năng,Có chức năng,Có chức năng,,False
+G156,langchain-text-splitters,Có chức năng,Có chức năng,Có chức năng,,False
+G157,zappa,Có chức năng,Có chức năng,Có chức năng,,False
+G158,pykeyboard,Có chức năng,Có chức năng,Có chức năng,,False
+G159,dir,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G160,huaweicloudsdkobs,Có chức năng,Có chức năng,Có chức năng,,False
+G161,brainstem,Có chức năng,Có chức năng,Có chức năng,,False
+G162,chialisp,Có chức năng,Chưa xác định,Có chức năng,Cao,True
+G163,google-search-console,Có chức năng,Có chức năng,Có chức năng,,False
+G164,mixbox,Có chức năng,Có chức năng,Có chức năng,,False
+G165,soil,Có chức năng,Có chức năng,Có chức năng,,False
+G166,javalang,Có chức năng,Có chức năng,Có chức năng,,False
+G167,python-openstacksdk,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G168,sky-engine,Có chức năng,Có chức năng,Có chức năng,,False
+G169,django-schedule,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G170,ownership,Chưa xác định,Đáng ngờ,Đáng ngờ,Vừa,True
+G171,custom-error,Có chức năng,Có chức năng,Có chức năng,,False
+G172,jupyterhub-share,Có chức năng,Có chức năng,Có chức năng,,False
+G173,django-serializable-model,Có chức năng,Có chức năng,Có chức năng,,False
+G174,sqlalchemy-profiler,Có chức năng,Có chức năng,Có chức năng,,False
+G175,smalltalk,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G176,trio-mysql,Có chức năng,Có chức năng,Có chức năng,,False
+G177,phantomflow,Chưa xác định,Đáng ngờ,Đáng ngờ,Vừa,True
+G178,s,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G179,byte-formatter,Có chức năng,Có chức năng,Có chức năng,,False
+G180,pipewire,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G181,caffe,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G182,pyglpk,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G183,azureml-contrib-interpret,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G184,coq,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G185,streamlit-annotation-tools,Có chức năng,Có chức năng,Có chức năng,,False
+G186,hiero-sdk-python,Có chức năng,Có chức năng,Có chức năng,,False
+G187,papertrail,Có chức năng,Có chức năng,Có chức năng,,False
+G188,sniff,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G189,eval,Có chức năng,Có chức năng,Có chức năng,,False
+G190,xtensor,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G191,teams,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G192,opacity,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G193,optimx,Có chức năng,Có chức năng,Có chức năng,,False
+G194,pycti,Có chức năng,Có chức năng,Có chức năng,,False
+G195,pyrex,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G196,balltree,Có chức năng,Có chức năng,Có chức năng,,False
+G197,pulp-deb-client,Có chức năng,Có chức năng,Có chức năng,,False
+G198,python-geoip,Có chức năng,Có chức năng,Có chức năng,,False
+G199,pyoidc,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G200,baichuan,Đáng ngờ,Chưa xác định,Đáng ngờ,Vừa,True
+G201,hip,Có chức năng,Có chức năng,Có chức năng,,False
+G202,chromium,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G203,get-pip-py,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G204,langchain-postgres,Có chức năng,Có chức năng,Có chức năng,,False
+G205,langchain-chroma,Có chức năng,Có chức năng,Có chức năng,,False
+G206,dbapi2,Có chức năng,Có chức năng,Có chức năng,,False
+G207,f2py,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G208,pyguestfs,Có chức năng,Có chức năng,Có chức năng,,False
+G209,consul,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G210,nodemon,Có chức năng,Có chức năng,Có chức năng,,False
+G211,human-readable,Có chức năng,Có chức năng,Có chức năng,,False
+G212,httpx-mock,Có chức năng,Có chức năng,Có chức năng,,False
+G213,pyobjc-framework-passkit,Có chức năng,Có chức năng,Có chức năng,,False
+G214,sqlc,Có chức năng,Có chức năng,Có chức năng,,False
+G215,logback,Có chức năng,Có chức năng,Có chức năng,,False
+G216,enve,Có chức năng,Có chức năng,Có chức năng,,False
+G217,pytest-tags,Có chức năng,Có chức năng,Có chức năng,,False
+G218,python-cryptography,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G219,python-gdb,Có chức năng,Có chức năng,Có chức năng,,False
+G220,rgl,Có chức năng,Có chức năng,Có chức năng,,False
+G221,criterion,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G222,kml,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G223,wayland,Đáng ngờ,Đáng ngờ,Đáng ngờ,,False
+G224,pycryptoex,Có chức năng,Có chức năng,Có chức năng,,False
+G225,mktoc,Chưa xác định,Chưa xác định,Chưa xác định,,False
+G226,syncio,Có chức năng,Có chức năng,Có chức năng,,False
+G227,sentry-node,Có chức năng,Có chức năng,Có chức năng,,False
+G228,ibwapi,Có chức năng,Có chức năng,Có chức năng,,False
+G229,weaviate,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G230,pidgeon,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,Giữ chỗ hợp lệ,,False
+G231,yogalayout,Có chức năng,Có chức năng,Có chức năng,,False
+G232,jupyter-dashboards,Có chức năng,Có chức năng,Có chức năng,,False
