@@ -118,6 +118,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, help="thư mục do slopcollect.review.release --scope 5f xuất ra")
     ap.add_argument("--detector", default="data/exports/detector-5f-20261212/dataset", help="thư mục Parquet của bộ phát hiện")
+    ap.add_argument("--pairs", default="data/exports/query-time-20261222/pairs.csv.gz",
+                    help="bảng theo cặp (gói, model) do slopcollect.review.query_time ghi (góp ý lần hai, mục 6.4)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     root = Path(__file__).resolve().parents[1]
@@ -156,6 +158,8 @@ def main() -> None:
         if f.is_file():
             shutil.copy(f, data / f.name)
     shutil.copytree(a.detector, data / "detector")
+    if Path(a.pairs).exists():
+        shutil.copy(a.pairs, data / "pairs-icisn2027.csv.gz")
     (data / "cutoffs.csv").write_text(cutoffs_csv(cut), encoding="utf-8")
     shutil.copy(DOCS / "DATASHEET.md", data / "DATASHEET.md")
 

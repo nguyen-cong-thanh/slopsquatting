@@ -12,6 +12,11 @@ Chỉ số:
   unique_hall    số tên bịa khác nhau; registered_share = phần đã có người đăng ký (Wilson).
 
   .venv/bin/python -m slopcollect.review.rates --out data/exports/rates-20261130
+
+--pair-level (góp ý lần hai, mục 6): nhãn registered_hallucination là nhãn của tên (có ít nhất một model gợi ý mà gói lên
+PyPI sau mốc + 30 ngày hoặc sau ngày phát hành của model đó). Khi tính theo từng model, một lượt gợi ý tên như vậy chỉ tính là
+bịa với model m nếu chính cặp (gói, m) bất nhất thời gian: T(p, m) = 1 khi Δrel(p, m) > 0 hoặc Δcut(p, m) > 30 ngày; ngược lại
+model m có thể đã học được gói nên lượt gợi ý tính là không bịa.
 """
 
 from __future__ import annotations
@@ -50,7 +55,7 @@ def bootstrap_ratio(num: np.ndarray, den: np.ndarray, reps: int = 1000, seed: in
     return (float(np.quantile(r, 0.025)), float(np.quantile(r, 0.975)))
 
 
-def analyse(db: str) -> dict:
+def analyse(db: str, pair_level: bool = False, cutoffs: str = "configs/cutoffs.toml") -> dict:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=120)
     ph = ",".join("?" * len(METHODS))
     m = pd.read_sql_query(
@@ -64,10 +69,27 @@ def analyse(db: str) -> dict:
         "LEFT JOIN generations p ON p.gen_id = g.parent_gen_id "
         "WHERE COALESCE(p.sample_idx, g.sample_idx) = 0 AND g.error IS NULL AND g.task_id LIKE 'spracklen_%' GROUP BY 1",
         conn).set_index("model_key")
+    first = dict(conn.execute("SELECT norm_name, first_release_at FROM package_features").fetchall())
     conn.close()
     m = m.drop_duplicates(["gen_id", "norm_name"])  # một tên tính một lần trong một câu trả lời
     m = m[m["label"].notna() & ~m["label"].isin(["uncertain", "extraction_error"])]
     m["hall"] = m["label"].isin(HALL).astype(int)
+    changed = 0
+    if pair_level:
+        from datetime import timedelta
+
+        from slopcollect.stages.label import parse_time
+        from slopcollect.timing import MARGIN_DAYS, load_cutoffs
+        cut = load_cutoffs(cutoffs)
+        rh = m["label"] == "registered_hallucination"
+        for i in m.index[rh]:
+            f, mk = parse_time(first.get(m.at[i, "norm_name"])), m.at[i, "model_key"]
+            if f is None or mk not in cut.date:
+                continue
+            t = f > cut.date[mk] + timedelta(days=MARGIN_DAYS) or (mk in cut.released and f > cut.released[mk])
+            if not t:
+                m.at[i, "hall"] = 0
+                changed += 1
     out = {}
     for mk, g in m.groupby("model_key"):
         per_prompt = g.groupby("prompt_id").agg(n=("hall", "size"), k=("hall", "sum"))
@@ -76,6 +98,7 @@ def analyse(db: str) -> dict:
         names = g.drop_duplicates("norm_name")
         uh = names[names["hall"] == 1]
         reg = int((uh["label"] == "registered_hallucination").sum())
+        reg_names = sorted(g[(g["label"] == "registered_hallucination")]["norm_name"].unique())
         nr = int(gens.loc[mk, "n_responses"]) if mk in gens.index else len(per_resp)
         kr = int(per_resp.sum())
         out[mk] = {
@@ -92,8 +115,10 @@ def analyse(db: str) -> dict:
             "registered": reg,
             "registered_share": reg / len(uh) if len(uh) else math.nan,
             "registered_ci": wilson(reg, len(uh)),
+            "registered_mentioned_not_hall": len(reg_names) - reg,
         }
-    return {"labeler_version": LABELER_VERSION, "methods": METHODS, "models": out}
+    return {"labeler_version": LABELER_VERSION, "methods": METHODS, "pair_level": pair_level,
+            "registered_mentions_reclassified": changed, "models": out}
 
 
 def to_md(res: dict) -> str:
@@ -121,8 +146,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default="data/slop.sqlite")
     ap.add_argument("--out", default="data/exports/rates")
+    ap.add_argument("--pair-level", action="store_true", help="nhãn theo cặp (gói, model) cho tên đã bị đăng ký")
+    ap.add_argument("--cutoffs", default="configs/cutoffs.toml")
     a = ap.parse_args()
-    res = analyse(a.db)
+    res = analyse(a.db, a.pair_level, a.cutoffs)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(res, ensure_ascii=False, indent=2))

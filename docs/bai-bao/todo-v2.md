@@ -20,6 +20,22 @@ Còn phải làm:
 - [ ] B1, B2, B4 chạy trên server hoặc Colab; B5 cần người; B3 và nhóm C nếu còn thời gian.
 - [ ] Biên dịch Overleaf bản `icisn2027-v20261221`, kiểm 10 trang (bản mới thêm khoảng 10 dòng chưa cắt bù), đối chiếu hai bản en/vi.
 
+## Tiến độ 22/12 (Claude, trên máy chủ)
+
+Đã làm trong `paper/icisn2027-v20261221/` (en + vi), chưa biên dịch, chưa cắt trang (12 bảng):
+- A4: đổi tiêu đề theo gợi ý của thầy; keywords theo §1.1.
+- A7: bảng so sánh Related Work + đoạn "Research gap" (không nhận là lớn nhất, nêu Spracklen 576.000 mẫu).
+- A9: viết lại đoạn Review + bảng giai đoạn rà soát. 1.366 = toàn bộ 1.355 + 11 tên có nhãn cuối hallucinated_absent; 96 = hợp của 31 bất đồng hai lượt, 41 tên lượt ba mô tả nội dung khác, 37 tên chưa chắc chắn.
+- A10: bảng độ nhạy theo khoảng dự phòng. A14: cột KTC Wilson trong Bảng 3 (4/28: 5,7–31,5).
+- B1: đoạn + bảng theo nhóm tuổi, phép khớp tuổi (`slopcollect.detect.extra_eval`, kết quả `data/exports/extra-eval-20261222`). Tái lập đúng 8/28, 7/28, 2/28, 25/28.
+- B2: bảng TP/FP/FN/TN theo đơn vị; bảng 380 cảnh báo tái lập đúng (25 / 313 / 31 / 11) trong `extra_eval`.
+- B3: đoạn Principle theo cặp T(p,m), T(p) = max; Bảng 2 tính theo cặp (`rates --pair-level`, 74 lượt gợi ý đổi, tỷ lệ lệch ≤ 0,01 điểm); file cặp `pairs.csv.gz` (`slopcollect.review.query_time`), thêm vào gói dữ liệu cấp theo yêu cầu.
+- B4: đoạn + bảng trạng thái lúc truy vấn: 0 tên trong ảnh chụp 12/11 tải lên sau lần gợi ý đầu; 470 chưa xác định; 11 tên mới giữa hai ảnh chụp (4 tải lên sau khi được gợi ý).
+- B5: 232 gói, κ 0,895 trước hòa giải, 14 hòa giải; bảng kiểm chứng nhãn, bảng P/R/F1 4 bộ phát hiện, câu trong tóm tắt, Giới hạn, Kết luận.
+- C: bảng tái lập; repo công khai: ANNOTATION.md, SCHEMA (trường theo cặp), cặp của 32 tên, results/extra_eval, results/query_time, content_validation.json.
+
+Còn lại: biên dịch Overleaf và cắt về 10 trang; kiểm tay ConfuGuard trên dl.acm.org; ORCID của Hiếu; báo PyPI.
+
 ## Ngân sách trang (bản tiếng Anh hiện 10 trang, trang 10 gần đầy, dư khoảng 1–3 dòng)
 
 Chưa có LaTeX ở máy này; chỉ Overleaf mới xác nhận được số trang. Ước lượng của file Thọ nếu đưa hết vào thân bài: khoảng 130 dòng, tức +2,5 đến 3 trang. Quy tắc: thêm bao nhiêu dòng thì cắt bấy nhiêu dòng.
