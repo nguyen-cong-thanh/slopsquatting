@@ -146,24 +146,24 @@ To evaluate the detectors, similar names are grouped into clusters, and 25\% of 
 As shown in Table~\ref{tab:rates}, between 3.0\% and 8.7\% of package mentions are hallucinated across the five current models, which is well below the 21.7\% reported for earlier open-source models~\cite{spracklen2025}. Hallucinations occur more frequently for Stack Overflow questions than for LLM-written ones (8.42\% against 3.47\%), and for recent questions than for all-time ones (6.79\% against 4.34\%).
 
 \begin{table}[tb]
-\caption{Current models (all 18,033 questions): knowledge cutoff used for labeling and hallucination rates.}
+\caption{Current models (all 18,033 questions): model release dates, temporal reference dates used for labeling and hallucination rates.}
 \label{tab:rates}
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrr@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrr@{}}
 \toprule
-Model & Cutoff used & Mentions (\%) [CI] & Responses (\%) & Names \\
+Model & Released & Reference$^{t}$ & Mentions (\%) [CI] & Responses (\%) & Names \\
 \midrule
-Mistral Small 3.2 24B & 2023-10-01$^{o}$ & 8.73 [8.43, 8.99] & 11.65 & 7,167 \\
-Nemotron 3.5 Super & 2025-12-31$^{o}$ & 6.01 [5.75, 6.28] & 6.89 & 4,095 \\
-Qwen3.6 35B-A3B & 2026-04-15$^{u}$ & 5.23 [4.97, 5.51] & 4.12 & 1,637 \\
-MiMo V2.6 Pro & 2026-09-21$^{u}$ & 4.89 [4.66, 5.12] & 7.05 & 6,271 \\
-DeepSeek V4.1 Flash & 2026-09-10$^{u}$ & 3.01 [2.84, 3.19] & 4.09 & 2,049 \\
+Mistral Small 3.2 24B & 2025-06-19 & 2023-10-01$^{o}$ & 8.73 [8.43, 8.99] & 11.65 & 7,167 \\
+Nemotron 3.5 Super & 2026-10-12 & 2025-12-31$^{o}$ & 6.01 [5.75, 6.28] & 6.89 & 4,095 \\
+Qwen3.6 35B-A3B & 2026-04-15 & 2026-04-15$^{u}$ & 5.23 [4.97, 5.51] & 4.12 & 1,637 \\
+MiMo V2.6 Pro & 2026-09-27 & 2026-09-21$^{u}$ & 4.89 [4.66, 5.12] & 7.05 & 6,271 \\
+DeepSeek V4.1 Flash & 2026-10-17 & 2026-09-10$^{u}$ & 3.01 [2.84, 3.19] & 4.09 & 2,049 \\
 \bottomrule
 \end{tabular}
 \\[3pt]
-\parbox{\textwidth}{\scriptsize $^{o}$ official model card; $^{u}$ undisclosed, upper bound from the first public release of the weights or of the reused base model. Mentions: share of suggested names that are hallucinated. Responses: share of all responses, including those without package names, with at least one hallucinated name (Wilson CI width below 0.6 points). Each model has 54,099 responses (18,033 questions, three tasks). Names: distinct hallucinated names. Pair-level: a registered name counts as a hallucination of a model only if $T(p,m)=1$ (74 mentions reclassified; no rate changes by more than 0.01 points).}
+\parbox{\textwidth}{\scriptsize $^{t}$ temporal reference date: $^{o}$ officially reported knowledge cutoff (model card); $^{u}$ cutoff undisclosed, estimated upper bound from the first public release of the weights or of the reused base model. Released: date of the queried weight repository on Hugging Face. Mentions: share of suggested names that are hallucinated. Responses: share of all responses, including those without package names, with at least one hallucinated name (Wilson CI width below 0.6 points). Each model has 54,099 responses (18,033 questions, three tasks). Names: distinct hallucinated names. Pair-level: a registered name counts as a hallucination of a model only if $T(p,m)=1$ (74 mentions reclassified; no rate changes by more than 0.01 points).}
 \end{table}
 
 Table~\ref{tab:detector} summarizes the detector results with provenance-based annotations. Using the name alone yields an AUC of 0.778, which rises to 0.865 when the code-model likelihood is added. Metadata detectors perform much better on simulated squats, catching 99.9\% of them, but they also flag 99.7\% of newly published genuine packages. When package age is removed, the detection rate drops to 64.3\%, which shows that these detectors depend heavily on it. In contrast, the provenance rule finds 25 of the 28 registered hallucinations, counted by package name (recall 89.3\%, bootstrap interval 75.9\% to 100\%).
@@ -195,7 +195,7 @@ Name + $\Delta_{\mathrm{cut}}$, adversarial (GB)$^{p}$ & 0.995 & 87.6\% & 1.5\% 
 \parbox{\textwidth}{\scriptsize $^{p}$ Evaluated on (name, model) pairs, the other rows on names. $^{*}$ Partly or fully by construction.}
 \end{table}
 
-Table~\ref{tab:content} repeats the comparison with the content labels, taking suspicious packages as positives, and serves as the main independent evaluation. Before discussing their 14 disagreements, the two authors agreed on 94.0\% of the 232 packages ($\kappa=0.895$). Compared with the original labels, 188 were confirmed, 7 were changed and 37 could not be decided, mostly placeholders whose files cannot be viewed. The authors judged 29 of the 32 registered hallucinations suspicious, whereas none of the 50 flagged genuine packages and none of the pre-cutoff names were judged so. The rule identifies 23 of the 29 suspicious packages. Among the 6 missed packages, 3 were suggested only by older model versions, to which the rule was not applied.
+Table~\ref{tab:content} repeats the comparison with the content labels, taking suspicious packages as positives, and serves as the main independent evaluation. Before discussing their 14 disagreements, the two authors agreed on 94.0\% of the 232 packages ($\kappa=0.895$). Compared with the original labels, 188 were confirmed, 7 were changed and 37 could not be decided, mostly placeholders whose files cannot be viewed. These 37 packages, which are excluded from Table~\ref{tab:content}, comprise 35 placeholders and 2 registered hallucinations, and no file could be viewed for 35 of them. The authors judged 29 of the 32 registered hallucinations suspicious, whereas none of the 50 flagged genuine packages and none of the pre-cutoff names were judged so. The rule identifies 23 of the 29 suspicious packages. Among the 6 missed packages, 3 were suggested only by older model versions, to which the rule was not applied.
 
 \begin{table}[tb]
 \caption{Detectors against the independent content labels (195 packages, 29 suspicious, 166 others; Wilson 95\% CI; stratified sample).}
@@ -252,7 +252,7 @@ This paper presents a time-aware dataset of 38,792 package names suggested by op
 However, this study still has several limitations. It covers only Python and PyPI, with a single question set and inference provider. Cutoff dates may be imprecise, and a squat that ships working code and does not appear on any malicious-package list would be labeled genuine. Most labels were reviewed with automated support tools, while the authors checked a sample of 232 packages. The detection results rely on simulated attacks and only 28 real cases, without a published baseline. In practice, the rule also requires the package manager to know which model suggested a name. In future work, further PyPI snapshots will be collected, the study will be extended to npm and the watch list will be evaluated on independent questions.
 
 \sloppy
-For ethical reasons, no names were registered, none of the reviewed packages were run and the unregistered hallucinated names are not published. The code, data schema and the 32 registered hallucinations are available at \url{https://github.com/nguyen-cong-thanh/slopsquatting-provenance}, and the full dataset can be provided on request. The PyPI snapshots were taken on 12 and 30 November 2026.
+For ethical reasons, no names were registered, none of the reviewed packages were run and the unregistered hallucinated names are not published. The code, data schema, annotation guide, result files, reproduction steps and the 32 registered hallucinations are available at \url{https://github.com/nguyen-cong-thanh/slopsquatting-provenance}, and the full dataset can be provided on request. The PyPI snapshots were taken on 12 and 30 November 2026.
 
 \begin{credits}
 \subsubsection{Use of AI tools.} The automated support tools used to check name extraction and to review labels (Sections 2.1 and~\ref{sec:labeling}) are based on large language models (Claude, GPT-6.1 and LLM agents). LLMs also assisted with drafting and translating the manuscript. The authors reviewed all outputs and take full responsibility for the content.
