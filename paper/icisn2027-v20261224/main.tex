@@ -65,9 +65,9 @@ This section describes the proposed method, which consists of three stages. The 
 \node[b=orange] (b1) at (4.2,-1.05) {PyPI snapshots and\\model release, cutoff};
 \node[b=orange] (b2) at (4.2,-2.4) {Timing test $T(p,m)$\\and content review};
 \node[db=orange] (b3) at (4.2,-3.95) {Labeled dataset\\38,792 names};
-\node[b=teal, fill=teal!18, line width=1pt] (c1) at (8.4,-1.05) {\textbf{Provenance rule}\\(proposed)};
-\node[b=teal] (c2) at (8.4,-2.4) {Baselines: name and\\metadata detectors};
-\node[b=teal] (c3) at (8.4,-3.75) {Independent online\\check (232 packages)};
+\node[b=teal, fill=teal!18, line width=1pt] (c1) at (8.4,-1.05) {\textbf{Provenance rule}\\(proposed)\\$\rightarrow$ warning};
+\node[b=teal] (c2) at (8.4,-2.55) {AI (ML) detectors:\\LR, GB, StarCoder2-3B\\(baselines)};
+\node[b=teal] (c3) at (8.4,-3.95) {Comparison and online\\check (232 packages)};
 \begin{scope}[on background layer]
 \foreach \h/\e/\c in {h1/a3/blue,h2/b3/orange,h3/c3/teal}
   \node[fill=\c!8, rounded corners=3pt, inner sep=1.5mm, fit=(\h) (\e)] {};
@@ -76,7 +76,9 @@ This section describes the proposed method, which consists of three stages. The 
 \draw[flow] (b1) -- (b2); \draw[flow] (b2) -- (b3);
 \draw[flow] (a3.east) -- ++(0.28,0) |- (b1.west);
 \draw[flow] (b3.east) -- ++(0.36,0) |- (c1.west);
-\draw[flow] (c1) -- (c2); \draw[flow] (c2) -- (c3);
+\draw[flow] (b3.east) -- ++(0.36,0) |- (c2.west);
+\draw[flow] (c2) -- (c3);
+\draw[flow] (c1.east) -- ++(0.22,0) |- (c3.east);
 \end{tikzpicture}
 \caption{Overall architecture of the study.}
 \label{fig:architecture}

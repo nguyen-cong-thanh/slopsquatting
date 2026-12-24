@@ -77,9 +77,9 @@ Phần này trình bày phương pháp đề xuất gồm ba giai đoạn, với
 \node[b=orange] (b1) at (4.2,-1.05) {Ảnh chụp PyPI, metadata,\\ngày phát hành và cutoff};
 \node[b=orange] (b2) at (4.2,-2.4) {Kiểm tra thời gian $T(p,m)$\\và rà soát nội dung};
 \node[db=orange] (b3) at (4.2,-3.95) {Bộ dữ liệu có nhãn\\38.792 tên};
-\node[b=teal, fill=teal!18, line width=1pt] (c1) at (8.4,-1.05) {\textbf{Luật nguồn gốc}\\(đề xuất)};
-\node[b=teal] (c2) at (8.4,-2.4) {Đối sánh: theo tên\\và theo metadata};
-\node[b=teal] (c3) at (8.4,-3.75) {Kiểm tra độc lập trên\\Internet (232 gói)};
+\node[b=teal, fill=teal!18, line width=1pt] (c1) at (8.4,-1.05) {\textbf{Luật nguồn gốc}\\(đề xuất)\\$\rightarrow$ cảnh báo};
+\node[b=teal] (c2) at (8.4,-2.55) {Bộ phát hiện dùng AI:\\LR, GB, StarCoder2-3B\\(đối sánh)};
+\node[b=teal] (c3) at (8.4,-3.95) {So sánh và kiểm tra\\trên Internet (232 gói)};
 \begin{scope}[on background layer]
 \foreach \h/\e/\c in {h1/a3/blue,h2/b3/orange,h3/c3/teal}
   \node[fill=\c!8, rounded corners=3pt, inner sep=1.5mm, fit=(\h) (\e)] {};
@@ -88,7 +88,9 @@ Phần này trình bày phương pháp đề xuất gồm ba giai đoạn, với
 \draw[flow] (b1) -- (b2); \draw[flow] (b2) -- (b3);
 \draw[flow] (a3.east) -- ++(0.28,0) |- (b1.west);
 \draw[flow] (b3.east) -- ++(0.36,0) |- (c1.west);
-\draw[flow] (c1) -- (c2); \draw[flow] (c2) -- (c3);
+\draw[flow] (b3.east) -- ++(0.36,0) |- (c2.west);
+\draw[flow] (c2) -- (c3);
+\draw[flow] (c1.east) -- ++(0.22,0) |- (c3.east);
 \end{tikzpicture}
 \caption{Kiến trúc tổng thể của nghiên cứu.}
 \label{fig:architecture}
