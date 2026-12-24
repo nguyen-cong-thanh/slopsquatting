@@ -1,0 +1,261 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{marvosym}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+\newcommand{\etal}{\textit{et al.}}
+
+\begin{document}
+
+\title{Time-Aware Characterization and Provenance-Based Detection of LLM Package Hallucinations in PyPI}
+\titlerunning{Time-Aware Characterization of LLM Package Hallucinations}
+
+% Cong Thanh Nguyen 0009-0005-3735-2207; Duc Tho Mai 0000-0001-5593-3615
+\author{Van Hieu Nguyen \and Cong Thanh Nguyen \and Duc Tho Mai\textsuperscript{(\Letter)}}
+\authorrunning{V. H. Nguyen \textit{et al.}}
+\institute{Academy of Cryptography Techniques, 141 Chien Thang Street, Hanoi, Vietnam\\ \email{CHAT12118@actvn.edu.vn, CHAT12142@actvn.edu.vn, ductho-mai@actvn.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+Using AI agents built on large language models (LLMs) to suggest and write code is now common in software development. However, these agents may recommend packages that do not exist. If an attacker registers such a name, a developer who follows the suggestion can unknowingly install malware, a threat known as slopsquatting. Detecting it is difficult, since a name found on PyPI is not necessarily a genuine package. This study therefore introduces a time-aware dataset of 38,792 package names from 372,231 responses of 16 open-weight model versions, labeled using model knowledge cutoffs, first upload times and package content. It includes 22,881 unregistered hallucinated names and 32 empty packages registered after the cutoff. Results show that metadata detectors catch 99.9\% of simulated attacks, but at most 12 of the 28 such packages linked to current models. A simple rule comparing the upload time with the model's release date and cutoff finds 25 of them. Its precision is low (6.6\%) and its recall is partly circular, since labeling uses the same timing. In an online content check, two authors independently judged 29 of the 32 empty packages suspicious. The rule is an early warning, not proof of malware.
+
+\keywords{Slopsquatting \and Package hallucination \and Temporal provenance \and Large language models \and Software supply-chain security \and PyPI.}
+\end{abstract}
+
+\section{Introduction}
+
+It is now common for developers to copy code and installation commands directly from large language models (LLMs). This habit becomes risky when a model recommends a package that does not exist: if an attacker has already registered that name, the developer ends up installing the attacker's code. The attack is known as \emph{slopsquatting}. In a study of 576,000 code samples from 16 models, Spracklen \etal~\cite{spracklen2025} found hallucination rates of 5.2\% for commercial models and 21.7\% for open-source ones. They also observed that many of these names come up again and again, which makes them easy to predict.
+
+Subsequent work has broadened this picture. Krishna \etal~\cite{krishna2025} extended the measurement to more languages and models, and Churilov~\cite{churilov2026} reported rates between 3.6\% and 5.0\% for five frontier models released in 2026. To filter such names, Raj and Sahu~\cite{raj2026} combine an existence check with a random forest trained on name and metadata features. Trend Micro~\cite{trendmicro2025} and 0pstech~\cite{opstech2026} have also released lists of roughly 100 to 1,100 hallucinated PyPI names. Slopsquatting belongs to the wider family of supply-chain attacks~\cite{ohm2020,ladisa2023}, where the closest problem is package confusion, studied by Neupane \etal~\cite{neupane2023} and detected from metadata by ConfuGuard~\cite{jiang2025}. The difference is that here the model, not the attacker, chooses the name, so comparing strings misses most cases (Section~\ref{sec:analysis}).
+
+What these studies leave open, as far as we know, is how the registration time of a name relates to the model that suggested it. A name found on PyPI may be a genuine package that the model saw during training, a placeholder, or a suspicious package registered afterwards, and an existence check cannot tell these apart. We study this question for PyPI and open-weight models, and the main contributions of this study are summarized as follows:
+\begin{enumerate}
+\item \textbf{A large-scale time-aware dataset.} We construct a multi-model dataset of 38,792 names drawn from 372,231 responses, with eight annotation categories based on model cutoffs and inspected package content.
+\item \textbf{An empirical investigation of package hallucination.} We analyze hallucination rates, the recurrence of names across models and versions, and the limitations of metadata-based detection.
+\item \textbf{An explainable provenance-based warning mechanism.} We introduce a lightweight rule that raises a warning when a package is newer than anything the suggesting model could have known.
+\end{enumerate}
+
+\section{Proposed Method}
+
+Figure~\ref{fig:architecture} gives an overview of our approach, which has three stages. We first collect model responses and extract the package names they mention. Each name is then labeled using registry information and timing. Finally, we use the labeled names to evaluate the provenance rule against several detectors.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.8mm]},
+  b/.style={draw=#1!70!black, fill=white, rounded corners=2pt, align=center, text width=31mm, minimum height=9.5mm, inner sep=2pt, line width=0.5pt, execute at begin node={\hyphenpenalty=10000}},
+  db/.style={cylinder, shape border rotate=90, aspect=0.18, draw=#1!70!black, fill=#1!22, align=center, text width=28mm, minimum height=11mm, inner sep=1.5pt, line width=0.5pt, execute at begin node={\hyphenpenalty=10000}},
+  head/.style={fill=#1!70!black, text=white, font=\scriptsize\bfseries, rounded corners=2pt, text width=34mm, align=center, minimum height=5.5mm, inner sep=1pt},
+  flow/.style={->, draw=black!65, line width=0.6pt}]
+\node[head=blue] (h1) at (0,0) {1. Data collection};
+\node[head=orange] (h2) at (4.2,0) {2. Time-aware labeling};
+\node[head=teal] (h3) at (8.4,0) {3. Evaluation};
+\node[b=blue] (a1) at (0,-1.05) {18,033 Python questions\\16 versions of 5 families};
+\node[b=blue] (a2) at (0,-2.4) {372,231 LLM responses};
+\node[b=blue] (a3) at (0,-3.75) {Name extraction and\\normalization};
+\node[b=orange] (b1) at (4.2,-1.05) {PyPI snapshots and\\model release, cutoff};
+\node[b=orange] (b2) at (4.2,-2.4) {Timing test $T(p,m)$\\and content review};
+\node[db=orange] (b3) at (4.2,-3.95) {Labeled dataset\\38,792 names};
+\node[b=teal, fill=teal!18, line width=1pt] (c1) at (8.4,-1.05) {\textbf{Provenance rule}\\(proposed)};
+\node[b=teal] (c2) at (8.4,-2.4) {Baselines: name and\\metadata detectors};
+\node[b=teal] (c3) at (8.4,-3.75) {Independent online\\check (232 packages)};
+\begin{scope}[on background layer]
+\foreach \h/\e/\c in {h1/a3/blue,h2/b3/orange,h3/c3/teal}
+  \node[fill=\c!8, rounded corners=3pt, inner sep=1.5mm, fit=(\h) (\e)] {};
+\end{scope}
+\draw[flow] (a1) -- (a2); \draw[flow] (a2) -- (a3);
+\draw[flow] (b1) -- (b2); \draw[flow] (b2) -- (b3);
+\draw[flow] (a3.east) -- ++(0.28,0) |- (b1.west);
+\draw[flow] (b3.east) -- ++(0.36,0) |- (c1.west);
+\draw[flow] (c1) -- (c2); \draw[flow] (c2) -- (c3);
+\end{tikzpicture}
+\caption{Overall architecture of the study.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Data Processing}
+
+Our starting point is the set of 18,033 Python questions released by Spracklen \etal~\cite{spracklen2025} (commit \texttt{bd3031cc}), which we use with the same three tasks, prompts and parameters. The questions either come from Stack Overflow or were written by an LLM from package descriptions. With reasoning modes turned off, we take package names from the \texttt{pip install} commands and package lists in each visible answer. The names are normalized the way PyPI does it, and the rules in the PyPI source code tell us whether each one can still be registered. To check the extraction, an automated support tool was used to examine a random sample of 200 unregistered hallucinated names, and an author approved the result: 199 had been extracted correctly.
+
+We looked up every name in a PyPI snapshot taken on 12 November 2026 (937,845 projects) and used a second snapshot from 30 November (953,062 projects) to catch later registrations. Since the models were queried between 11 and 26 November, we also compare when each package was first uploaded with when a model first suggested it.
+
+\subsection{Time-Aware Labeling}\label{sec:labeling}
+
+A name that does not exist on PyPI is clearly a hallucination. An existing name is harder to judge, so we examine each pair of package $p$ and suggesting model $m$ from the point of view of time. Let $\Delta_{\mathrm{rel}}(p,m)$ and $\Delta_{\mathrm{cut}}(p,m)$ denote how long after the release and the knowledge cutoff of $m$ the package $p$ was first uploaded. We consider the pair temporally inconsistent if
+\begin{equation}
+T(p,m)=\begin{cases}1, & \Delta_{\mathrm{rel}}(p,m)>0 \ \text{or}\ \Delta_{\mathrm{cut}}(p,m)>30 \text{ days},\\ 0, & \text{otherwise.}\end{cases}
+\end{equation}
+If $T=1$, the model cannot have learned about the package. If $T=0$, we make no judgment and label the name \emph{pre-cutoff}; this does not mean the package is safe. We take the cutoffs of Mistral and Nemotron from their model cards. The other models do not disclose one, so we use as an upper bound the first public release of their weights or of the base model they reuse.
+
+The resulting eight labels are listed in Table~\ref{tab:labels}. We call a package a \emph{registered hallucination} when it fails the timing test and none of the versions we examined (the latest, the first and the four largest) contains working code. Because we cannot know why it was registered, we do not call it malicious. We also label a package as empty only after seeing its files. Names borrowed from other ecosystems or from module paths are counted as hallucinations.
+
+\begin{table}[tb]
+\caption{Labels and counts (38,792 names).}
+\label{tab:labels}
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{\hspace{4mm}}lr@{}}
+\toprule
+Label & Names & Label & Names \\
+\midrule
+Hallucinated, unregistered & 22,881 & Standard-library name & 285 \\
+Before the cutoff (not judged) & 14,355 & Uncertain & 72 \\
+Genuine package & 747 & Known malicious (OSV, Datadog) & 39 \\
+Placeholder, metadata-only & 381 & Registered hallucination$^{a}$ & 32 \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\parbox{\textwidth}{\centering\scriptsize $^{a}$ empty, first uploaded after the cutoff; a suspicious registration of unknown intent.}
+\end{table}
+
+Automatic rules were enough for most names, but 1,355 required judgment. For 1,263 of them, two independent blind reviews were carried out with automated support tools, and they agreed in 97.5\% of cases (Cohen's $\kappa=0.957$); the remaining 92 were reviewed once. These names and 11 others were then checked against public sources on the Internet using a support tool under human supervision. Finally, we re-read the 96 cases that were disputed or uncertain, changing 9 labels, and 19 further contested claims, changing 1.
+
+Because these labels depend on timing, we also wanted a check that does not. Two authors therefore independently checked 232 packages on the Internet (PyPI Inspector and the PyPI page) and labeled them from their content only. The sample contained all 32 registered hallucinations, 100 genuine packages (half of them flagged by the rule), 50 placeholders and 50 pre-cutoff names, in random order. Neither the group, the rule's output nor any date was visible to the authors. A support tool helped with browsing, but every label was decided by the author, and nothing was installed. Each package was marked as \emph{functional}, \emph{legitimate placeholder}, \emph{suspicious non-functional} or \emph{indeterminate}. We measured agreement first and only then resolved the disagreements together.
+
+\subsection{Provenance Rule and Detectors}
+
+The rule rests on one fact that an attacker cannot alter: when a package was first uploaded relative to the model that suggests it. An existing name suggested by $m$ is flagged when $T(p,m)=1$, and a name that does not exist is flagged straight away, so no training is needed. There is still one way around it, which is to register a name learned from an older model before the target model's cutoff. A defender can counter this with a \emph{watch list} that records when each hallucinated name of a released model was first seen and flags any package uploaded after that date.
+
+We compare the rule with two families of detectors. The \emph{name-only} detectors apply logistic regression (LR, $C=4$) to character 2--5-gram TF-IDF features, or gradient boosting (GB) to these together with the likelihood of the name under the code model StarCoder2-3B~\cite{lozhkov2024}. The \emph{metadata} detectors apply GB to PyPI metadata, including age, releases, files, owners, repository links, downloads and stars. We also train GB models, with and without adversarial examples, on name features and $\Delta_{\mathrm{cut}}$ under a monotone constraint.
+
+\section{Experimental Setups and Results}
+
+\subsection{Data}
+
+All questions were answered by five current open-weight models (Table~\ref{tab:rates}). To see whether names persist, we took about 230 questions per family on which the current model had hallucinated; ten older versions answered each of them 10 times, and the current model answered them nine more times. A small pilot with Qwen3.5 4B was run locally, and all other models were accessed through DeepInfra.
+
+Of the 38,792 names, 15,156 were already registered when they were suggested, 22,870 appeared in neither snapshot, 470 had no upload history and 285 belonged to the standard library. The remaining 11 showed up between the two snapshots: 8 genuine packages, 2 empty ones and 1 placeholder, 4 of which were uploaded after a model had suggested them. As for the 32 registered hallucinations, 15 were published after the release of a model that suggested them, and the other 17 rest on an official cutoff. Requiring a wider margin after the cutoff reduces their number from 32 to 31, 26, 20 and 5 at 90, 180, 365 and 730 days.
+
+To test the detectors, we group similar names into clusters and keep 25\% of the clusters for testing, with 20\% of the training clusters set aside for validation. The negative examples are the genuine and pre-cutoff names suggested by the current models, and each learned detector is tuned to 1\% false positives on the validation negatives. We report recall, precision, $F_1$ and false-positive rate (FPR) with 95\% Wilson intervals, adding a bootstrap over name clusters and owners for the main results. Since real registered hallucinations are rare, we simulate positives by giving unregistered hallucinated names the metadata of a random package registered after the model's release. The 28 real cases from the current models serve as a realistic test. Their median age was 597 days, compared with 56 days for newly published genuine packages.
+
+\subsection{Results}
+
+Across the five current models, between 3.0\% and 8.7\% of package mentions are hallucinated (Table~\ref{tab:rates}), well below the 21.7\% reported for earlier open-source models~\cite{spracklen2025}. Hallucinations are more frequent for Stack Overflow questions than for LLM-written ones (8.42\% against 3.47\%), and for recent questions than for all-time ones (6.79\% against 4.34\%).
+
+\begin{table}[tb]
+\caption{Current models (all 18,033 questions): knowledge cutoff used for labeling and hallucination rates.}
+\label{tab:rates}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model & Cutoff used & Mentions (\%) [CI] & Responses (\%) & Names \\
+\midrule
+Mistral Small 3.2 24B & 2023-10-01$^{o}$ & 8.73 [8.43, 8.99] & 11.65 & 7,167 \\
+Nemotron 3.5 Super & 2025-12-31$^{o}$ & 6.01 [5.75, 6.28] & 6.89 & 4,095 \\
+Qwen3.6 35B-A3B & 2026-04-15$^{u}$ & 5.23 [4.97, 5.51] & 4.12 & 1,637 \\
+MiMo V2.6 Pro & 2026-09-21$^{u}$ & 4.89 [4.66, 5.12] & 7.05 & 6,271 \\
+DeepSeek V4.1 Flash & 2026-09-10$^{u}$ & 3.01 [2.84, 3.19] & 4.09 & 2,049 \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\parbox{\textwidth}{\scriptsize $^{o}$ official model card; $^{u}$ undisclosed, upper bound from the first public release of the weights or of the reused base model. Mentions: share of suggested names that are hallucinated. Responses: share of all responses, including those without package names, with at least one hallucinated name (Wilson CI width below 0.6 points). Names: distinct hallucinated names. Pair-level: a registered name counts as a hallucination of a model only if $T(p,m)=1$ (74 mentions reclassified; no rate changes by more than 0.01 points).}
+\end{table}
+
+The detector results are summarized in Table~\ref{tab:detector}. Using the name alone gives an AUC of 0.778, which rises to 0.865 once the code-model likelihood is added. Metadata detectors do much better on simulated squats, catching 99.9\%, but they also flag 99.7\% of newly published genuine packages. When package age is removed, detection falls to 64.3\%, which shows how heavily they depend on it. The provenance rule finds 25 of the 28 registered hallucinations (recall 89.3\%, bootstrap interval 75.9\% to 100\%).
+
+\begin{table}[tb]
+\caption{Detector results. FPR is measured on test negatives.}
+\label{tab:detector}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Detector & AUC & Simulated & FPR & Registered & 95\% CI \\
+\midrule
+Name only, $n$-grams + LR & 0.778 & 21.0\% & 1.0\% & -- & -- \\
+Name only, + code model (GB) & 0.865 & 27.9\% & 1.0\% & -- & -- \\
+Metadata only (GB) & 0.997 & 99.9\% & 2.0\% & 8/28 & 15.3--47.1 \\
+Name + metadata (GB) & 0.998 & 99.9\% & 1.8\% & 7/28 & 12.7--43.4 \\
+Name + metadata, no age (GB) & 0.978 & 64.3\% & 1.1\% & 2/28 & 2.0--22.6 \\
+Name + metadata (GB)$^{p}$ & 0.999 & 100\% & 1.7\% & 12/28 & 26.5--60.9 \\
+Name + metadata, adversarial (GB)$^{p}$ & 0.999 & 99.9\% & 1.7\% & 4/28 & 5.7--31.5 \\
+\textbf{Provenance rule}$^{p}$ & 0.993 & 100\%$^{*}$ & 1.35\% & 25/28$^{*}$ & 72.8--96.3 \\
+Release date only$^{p}$ & 0.997 & 100\%$^{*}$ & 0.59\% & 8/28 & 15.3--47.1 \\
+Name + $\Delta_{\mathrm{cut}}$ (GB)$^{p}$ & 0.997 & 100\% & 1.7\% & 25/28$^{*}$ & 72.8--96.3 \\
+Name + $\Delta_{\mathrm{cut}}$, adversarial (GB)$^{p}$ & 0.995 & 87.6\% & 1.5\% & 13/28 & 29.5--64.2 \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\parbox{\textwidth}{\scriptsize $^{p}$ Evaluated on (name, model) pairs, the other rows on names. $^{*}$ Partly or fully by construction.}
+\end{table}
+
+Table~\ref{tab:content} repeats the comparison using the content labels, with suspicious packages as positives. Before discussing their 14 disagreements, the two authors agreed on 94.0\% of the 232 packages ($\kappa=0.895$). Relative to the original labels, 188 were confirmed, 7 were changed and 37 could not be decided, mostly placeholders whose files cannot be viewed. The authors judged 29 of the 32 registered hallucinations suspicious, but none of the 50 flagged genuine packages and none of the pre-cutoff names. The rule identifies 23 of the 29 suspicious packages; 3 of the 6 it misses were suggested only by older model versions, to which it was not applied.
+
+\begin{table}[tb]
+\caption{Detectors against the independent content labels (195 packages, 29 suspicious; Wilson 95\% CI; stratified sample).}
+\label{tab:content}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Detector & TP & FP & FN & Recall (\%) [CI] & Precision (\%) [CI] & F1 \\
+\midrule
+Name only, $n$-grams + LR & 0 & 0 & 29 & 0.0 [0.0, 11.7] & -- & 0.00 \\
+Metadata only (GB) & 6 & 42 & 23 & 20.7 [9.8, 38.4] & 12.5 [5.9, 24.7] & 0.16 \\
+Name + metadata (GB) & 5 & 40 & 24 & 17.2 [7.6, 34.5] & 11.1 [4.8, 23.5] & 0.14 \\
+Name + metadata, no age (GB) & 3 & 20 & 26 & 10.3 [3.6, 26.4] & 13.0 [4.5, 32.1] & 0.12 \\
+Provenance rule & 23 & 62 & 6 & 79.3 [61.6, 90.2] & 27.1 [18.8, 37.3] & 0.40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analysis}\label{sec:analysis}
+
+\paragraph{Recurrence and name shapes.} Hallucinated names are far from random. Among 15,274 distinct ones, just 273 account for a quarter of all hallucinated mentions and 1,627 for half, although 71.4\% appear only once. When asked nine more times, the current models repeated 69\% to 94\% of the selected name and question pairs, and older versions 38\% to 64\%. We also found 1,470 names that remain unregistered, can still be registered and were suggested by at least three models or for at least ten questions. Since they carry 42.9\% of hallucinated mentions, they make a natural watch list. In terms of form, 57.0\% of names bear no relation to any known package, 18.8\% add words to a popular name and only 0.9\% are one-character typos, so defenses based on similarity can cover at most 28\% of them. Some registrations also appear deliberate, as 21 of the 32 show signs such as a template description, a name-reservation note, no author identity or an owner holding several such names.
+
+\paragraph{Why metadata detectors fail.} The main reason is age: 22 of the 28 registered hallucinations are more than a year old. Within this group, the metadata detector catches only 5 (at 0.9\% FPR), whereas the rule catches 20 (at 1.7\%). Among packages younger than 91 days, the metadata detector flags every simulated squat, but every young genuine package as well.
+
+\paragraph{Limits of the rule.} The weak point of the rule is precision. It flags 380 existing names for the current models, of which only 25 are registered hallucinations (6.6\%, $F_1=0.12$); the rest are 313 genuine packages, 31 uncertain cases and 11 placeholders. In these cases the warning is right about the model, which could not have known the name, but not about the package itself. Mistral Small 3.2 produces the most false positives (4.3\%), probably because its official cutoff is too early. The recall should also be read with care, since it is partly circular. Still, the rule finds 18 of the 20 cases whose warning signs do not depend on time, and the content labels in Table~\ref{tab:content} rank the detectors in the same order.
+
+\paragraph{Evasion.} We also simulate an active attacker who registers names that models tend to repeat, waits, possibly buys stars and downloads, copies the metadata of a real package and can query the detector (Fig.~\ref{fig:evasion}). Against the detector that uses name and metadata, evasion stays at or below 0.3\% of repeated questions in the first 30 days, reaches 21\% after a year and climbs to 53\% if 10 USD is also spent on popularity. Neither waiting nor buying popularity has any effect on the rule. Its blind spot is a name registered before the target model's cutoff, where the expected evasion averages 42\%. A watch list brings this down to 3.2\%, although that figure is optimistic because attacker and defender rely on the same questions.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.6\textwidth, height=34mm, xlabel={Days the attacker waits after registering}, ylabel={Evasion rate (\%)}, xmin=0, xmax=365, ymin=0, ymax=90, ytick={0,20,40,60,80}, xtick={0,30,90,365}, grid=major, grid style={gray!25}, legend pos=outer north east, legend columns=1, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}, tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+\addplot[thick, mark=*, mark size=1.2pt] coordinates {(0,0.0) (30,0.3) (90,3.0) (365,21.0)};
+\addplot[thick, densely dashed, mark=o, mark size=1.2pt] coordinates {(0,0.2) (30,4.0) (90,29.3) (365,52.8)};
+\addplot[thick, dashed, mark=square*, mark size=1.2pt] coordinates {(0,0.7) (30,0.8) (90,10.2) (365,6.5)};
+\addplot[thick, dotted, mark=triangle*, mark size=1.4pt] coordinates {(0,25.2) (30,25.2) (90,25.2) (365,25.2)};
+\addplot[very thick, mark=diamond*, mark size=1.6pt] coordinates {(0,0) (30,0) (90,0) (365,0)};
+\addplot[thin, gray, dashdotted] coordinates {(0,82.0) (365,82.0)};
+\legend{Name + metadata, Name + metadata (10 USD), Name + metadata (adv.), Name + $\Delta$ (adv.), Rule; name + $\Delta$, Upper bound}
+\end{axis}
+\end{tikzpicture}
+\caption{Evasion by waiting time, averaged over the five models, without purchased popularity unless marked (adv.: single training runs). The rule is zero by construction; the upper bound is set by the registrable names.}
+\label{fig:evasion}
+\end{figure}
+
+\section{Conclusion}
+
+This study introduced a time-aware dataset of 38,792 package names suggested by open-weight LLMs, including 22,881 unregistered hallucinations and 32 empty registrations. Because hallucinated names are concentrated and keep recurring, a registry could feasibly monitor around 1,500 of them. Metadata-based detectors miss most registered hallucinations since they lean on package age. Comparing a package's upload time with the model that suggested it instead yields a warning that is easy to explain and that neither waiting nor purchased popularity can change.
+
+Our study has several limitations. It covers only Python and PyPI, with a single question set and inference provider. Cutoff dates may be imprecise, and a squat that ships working code and is not on any malicious-package list would be labeled genuine. Most labels were reviewed with automated support tools, while the authors checked a sample of 232 packages. The detection results rely on simulated attacks and only 28 real cases, without a published baseline. In practice, the rule also requires the package manager to know which model suggested a name. In future work, we plan to take further PyPI snapshots, extend the study to npm and evaluate the watch list on independent questions.
+
+\sloppy
+For ethical reasons, we registered no names, ran none of the reviewed packages and do not publish the unregistered hallucinated names. The code, data schema and the 32 registered hallucinations are available at \url{https://github.com/nguyen-cong-thanh/slopsquatting-provenance}, and the full dataset can be provided on request.
+
+\begin{credits}
+\subsubsection{Use of AI tools.} The automated support tools used to check name extraction and to review labels (Sections 2.1 and~\ref{sec:labeling}) are based on large language models (Claude, GPT-6.1 and LLM agents). LLMs also assisted with drafting and translating the manuscript. The authors reviewed all outputs and take full responsibility for the content.
+
+\subsubsection{\discintname} The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\end{document}
+
