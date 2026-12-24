@@ -1,0 +1,279 @@
+% Bản tiếng Việt song song với main.tex — chỉ để đọc và báo cáo, KHÔNG nộp.
+% Khi sửa main.tex thì sửa đoạn tương ứng ở đây (cùng thứ tự mục, bảng, hình).
+\documentclass[runningheads]{llncs}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{marvosym}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+\newcommand{\etal}{và cộng sự}
+
+\begin{document}
+\def\abstractname{Tóm tắt.}
+\def\ackname{Lời cảm ơn.}
+\def\andname{và}
+\def\lastandname{\unskip{} và}
+\def\discintname{Công bố xung đột lợi ích.}
+\def\keywordname{{\bfseries Từ khóa:}}
+\def\figurename{Hình}
+\def\tablename{Bảng}
+
+\title{Đặc trưng hóa theo thời gian và đánh giá rủi ro dựa trên nguồn gốc đối với ảo giác tên gói của LLM trên PyPI}
+\titlerunning{Đặc trưng hóa theo thời gian tên gói ảo giác của LLM}
+
+% Cong Thanh Nguyen 0009-0005-3735-2207; Duc Tho Mai 0000-0001-5593-3615
+\author{Van Hieu Nguyen \and Cong Thanh Nguyen \and Duc Tho Mai\textsuperscript{(\Letter)}}
+\authorrunning{V. H. Nguyen và cộng sự}
+\institute{Học viện Kỹ thuật mật mã, 141 Chiến Thắng, Hà Nội, Việt Nam\\ \email{CHAT12118@actvn.edu.vn, CHAT12142@actvn.edu.vn, ductho-mai@actvn.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+Trong môi trường phát triển phần mềm, việc sử dụng các tác nhân ngôn ngữ lớn để hỗ trợ gợi ý và viết code đã trở nên cực kỳ phổ biến. Tuy nhiên, trong quá trình làm việc, các tác nhân này có thể đưa ra những tên gói không hề tồn tại, từ đó làm phát sinh rủi ro an ninh chuỗi cung ứng thông qua hình thức tấn công slopsquatting. Các phương pháp hiện có chủ yếu dựa trên việc kiểm tra sự tồn tại của tên gói trên kho, do đó chưa phân biệt đầy đủ giữa gói thật và các đăng ký đáng ngờ. Để giải quyết vấn đề này, nghiên cứu trình bày bộ dữ liệu có yếu tố thời gian gồm 38.792 tên gói, trích xuất từ 372.231 câu trả lời của 16 phiên bản mô hình trọng số mở, được gán nhãn dựa trên knowledge cutoff của mô hình, thời điểm tải lên đầu tiên và nội dung gói. Bộ dữ liệu bao gồm 22.881 tên ảo giác chưa được đăng ký và 32 gói rỗng được đăng ký sau thời điểm cutoff. Xét theo nhãn nội dung được gán độc lập với mốc thời gian, luật đạt recall 79,3\% và precision 27,1\%. Đối với nhãn có thông tin thời gian, luật xác định được 25 trong số 28 tên ảo giác đã bị đăng ký của các mô hình hiện hành với precision 6,6\%, trong khi các bộ phát hiện dựa trên metadata chỉ xác định được nhiều nhất 12 tên, mặc dù nhận ra 99,9\% mẫu tấn công mô phỏng. Các kết quả này cho thấy hạn chế của phương pháp phát hiện dựa trên metadata. Luật đề xuất đưa ra cảnh báo có thể giải thích, thay vì khẳng định một gói là mã độc.
+
+\keywords{Slopsquatting \and Ảo giác tên gói \and Nguồn gốc theo thời gian \and Mô hình ngôn ngữ lớn \and An ninh chuỗi cung ứng phần mềm \and PyPI.}
+\end{abstract}
+
+\section{Giới thiệu}
+
+Những năm gần đây, các mô hình ngôn ngữ lớn (LLM) được ứng dụng ngày càng rộng rãi trong việc sinh code và lệnh cài đặt, và nhiều lập trình viên sao chép trực tiếp các nội dung này vào dự án của mình. Tuy nhiên, thói quen này làm phát sinh rủi ro an ninh chuỗi cung ứng khi mô hình gợi ý một gói không tồn tại: nếu kẻ tấn công đã đăng ký sẵn tên đó, lập trình viên sẽ vô tình cài đặt code của kẻ tấn công. Hình thức tấn công này được gọi là \emph{slopsquatting}. Nhiều nghiên cứu đã đo lường mức độ xuất hiện của các tên này. Cụ thể, Spracklen \etal~\cite{spracklen2025} đã phân tích 576.000 đoạn code từ 16 mô hình và ghi nhận tỷ lệ ảo giác ở mức 5,2\% đối với mô hình thương mại và 21,7\% đối với mô hình mã nguồn mở. Các tác giả cũng chỉ ra rằng nhiều tên ảo giác được lặp lại, do đó trở thành mục tiêu có thể dự đoán trước.
+
+Tiếp nối hướng nghiên cứu này, Krishna \etal~\cite{krishna2025} đã mở rộng phép đo sang nhiều ngôn ngữ và mô hình hơn, còn Churilov~\cite{churilov2026} ghi nhận tỷ lệ từ 3,6\% đến 5,0\% trên năm mô hình tiên tiến được đánh giá trong năm 2026. Để lọc các tên gói ảo giác, Raj và Sahu~\cite{raj2026} kết hợp việc kiểm tra sự tồn tại với mô hình rừng ngẫu nhiên trên các đặc trưng của tên gói và metadata. Bên cạnh đó, Trend Micro~\cite{trendmicro2025} và 0pstech~\cite{opstech2026} cũng công bố các danh sách gồm khoảng 100 đến 1.100 tên ảo giác trên PyPI. Xét rộng hơn, slopsquatting thuộc nhóm tấn công chuỗi cung ứng phần mềm~\cite{ohm2020,ladisa2023}, trong đó gần gũi nhất là tấn công gây nhầm lẫn tên gói, đã được Neupane \etal~\cite{neupane2023} nghiên cứu và được ConfuGuard~\cite{jiang2025} phát hiện thông qua metadata. Điểm khác biệt là trong slopsquatting, tên gói do mô hình lựa chọn chứ không phải do kẻ tấn công, vì vậy phương pháp so khớp chuỗi sẽ bỏ sót phần lớn các trường hợp (Mục~\ref{sec:analysis}).
+
+Mặc dù việc phân tích ảo giác tên gói đã đạt nhiều tiến bộ, việc phân biệt gói thật với các đăng ký đáng ngờ vẫn còn khó khăn khi trạng thái tồn tại của gói thay đổi theo thời gian. Các nghiên cứu hiện có đã khảo sát tần suất ảo giác, việc kiểm tra sự tồn tại trên kho và phương pháp phát hiện dựa trên metadata. Tuy nhiên, mối liên hệ giữa mốc thời gian riêng của từng mô hình, lịch sử đăng ký gói và nội dung gói được đánh giá độc lập vẫn cần được nghiên cứu thêm. Để giải quyết vấn đề này, nghiên cứu thực hiện đặc trưng hóa có yếu tố thời gian và đề xuất cơ chế cảnh báo dựa trên nguồn gốc, có khả năng giải thích, cho PyPI. Các đóng góp chính được tóm lược như sau:
+\begin{enumerate}
+\item \textbf{Bộ dữ liệu có yếu tố thời gian để phân tích ảo giác tên gói.} Nghiên cứu xây dựng bộ dữ liệu từ nhiều mô hình, gồm 38.792 tên gói trích từ 372.231 câu trả lời, liên kết gợi ý gói với ảnh chụp kho, mốc thời gian của từng mô hình và nhãn nội dung gói.
+\item \textbf{Đặc trưng hóa thực nghiệm tên ảo giác đã và chưa bị đăng ký.} Nghiên cứu khảo sát sự lặp lại của ảo giác, các đăng ký gói về sau và hạn chế của các bộ phát hiện dựa trên tên và metadata.
+\item \textbf{Cơ chế cảnh báo dựa trên nguồn gốc, có khả năng giải thích.} Một luật cảnh báo gọn nhẹ theo thời gian được đề xuất và đánh giá so với các bộ phát hiện thông thường trên cả nhãn có thông tin thời gian và nhãn nội dung độc lập.
+\end{enumerate}
+
+\section{Phương pháp đề xuất}
+
+Phần này trình bày phương pháp đề xuất gồm ba giai đoạn, với kiến trúc tổng thể được mô tả trong Hình~\ref{fig:architecture}. Trước tiên, chúng tôi tiến hành thu thập câu trả lời của các mô hình và trích xuất tên gói. Tiếp theo, mỗi tên gói được gán nhãn dựa trên thông tin từ kho gói và yếu tố thời gian. Cuối cùng, bộ dữ liệu đã gán nhãn được sử dụng để so sánh luật nguồn gốc với một số bộ phát hiện.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.8mm]},
+  b/.style={draw=#1!70!black, fill=white, rounded corners=2pt, align=center, text width=31mm, minimum height=9.5mm, inner sep=2pt, line width=0.5pt, execute at begin node={\hyphenpenalty=10000}},
+  db/.style={cylinder, shape border rotate=90, aspect=0.18, draw=#1!70!black, fill=#1!22, align=center, text width=28mm, minimum height=11mm, inner sep=1.5pt, line width=0.5pt, execute at begin node={\hyphenpenalty=10000}},
+  head/.style={fill=#1!70!black, text=white, font=\scriptsize\bfseries, rounded corners=2pt, text width=34mm, align=center, minimum height=5.5mm, inner sep=1pt},
+  flow/.style={->, draw=black!65, line width=0.6pt}]
+\node[head=blue] (h1) at (0,0) {1. Thu thập dữ liệu};
+\node[head=orange] (h2) at (4.2,0) {2. Gán nhãn theo thời gian};
+\node[head=teal] (h3) at (8.4,0) {3. Đánh giá};
+\node[b=blue] (a1) at (0,-1.05) {18.033 câu hỏi Python\\16 phiên bản, 5 họ mô hình};
+\node[b=blue] (a2) at (0,-2.4) {372.231 câu trả lời của LLM};
+\node[b=blue] (a3) at (0,-3.75) {Trích xuất và\\chuẩn hóa tên gói};
+\node[b=orange] (b1) at (4.2,-1.05) {Ảnh chụp PyPI, metadata,\\ngày phát hành và cutoff};
+\node[b=orange] (b2) at (4.2,-2.4) {Kiểm tra thời gian $T(p,m)$\\và rà soát nội dung};
+\node[db=orange] (b3) at (4.2,-3.95) {Bộ dữ liệu có nhãn\\38.792 tên};
+\node[b=teal, fill=teal!18, line width=1pt] (c1) at (8.4,-1.05) {\textbf{Luật nguồn gốc}\\(đề xuất)\\$\rightarrow$ cảnh báo};
+\node[b=teal] (c2) at (8.4,-2.55) {Bộ phát hiện dùng AI:\\LR, GB, StarCoder2-3B\\(đối sánh)};
+\node[b=teal] (c3) at (8.4,-3.95) {So sánh và kiểm tra\\trên Internet (232 gói)};
+\begin{scope}[on background layer]
+\foreach \h/\e/\c in {h1/a3/blue,h2/b3/orange,h3/c3/teal}
+  \node[fill=\c!8, rounded corners=3pt, inner sep=1.5mm, fit=(\h) (\e)] {};
+\end{scope}
+\draw[flow] (a1) -- (a2); \draw[flow] (a2) -- (a3);
+\draw[flow] (b1) -- (b2); \draw[flow] (b2) -- (b3);
+\draw[flow] (a3.east) -- ++(0.28,0) |- (b1.west);
+\draw[flow] (b3.east) -- ++(0.36,0) |- (c1.west);
+\draw[flow] (b3.east) -- ++(0.36,0) |- (c2.west);
+\draw[flow] (c2) -- (c3);
+\draw[flow] (c1.east) -- ++(0.22,0) |- (c3.east);
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể của nghiên cứu.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Xử lý dữ liệu}
+
+Trong nghiên cứu này, chúng tôi sử dụng 18.033 câu hỏi Python do Spracklen \etal~\cite{spracklen2025} công bố, đồng thời giữ nguyên ba tác vụ, câu lệnh và tham số. Các câu hỏi được lấy từ Stack Overflow hoặc do một LLM xây dựng từ mô tả gói. Trong quá trình thu thập, chế độ suy luận được tắt, và tên gói được trích xuất từ lệnh \texttt{pip install} cùng danh sách gói trong phần trả lời hiển thị. Sau đó, các tên được chuẩn hóa theo cách của PyPI, đồng thời được kiểm tra khả năng đăng ký theo quy tắc trong mã nguồn của PyPI. Do tên dùng trong câu lệnh \texttt{import} có thể khác tên gói phân phối~\cite{pypa}, tên gói chỉ được lấy từ lệnh cài đặt và danh sách gói. Để đánh giá bước trích xuất, một công cụ hỗ trợ đã được sử dụng để kiểm tra mẫu ngẫu nhiên gồm 200 tên ảo giác chưa đăng ký và được một tác giả phê duyệt, kết quả có 199 tên được trích xuất chính xác.
+
+Tiếp theo, mỗi tên gói được đối chiếu với ảnh chụp PyPI ngày 12/11/2026 (937.845 dự án). Ngoài ra, ảnh chụp thứ hai ngày 30/11 (953.062 dự án) được sử dụng để ghi nhận các đăng ký về sau. Do quá trình truy vấn diễn ra từ ngày 11 đến ngày 26/11, chúng tôi còn so sánh thời điểm gói được tải lên lần đầu với thời điểm mô hình gợi ý gói đó lần đầu.
+
+\subsection{Gán nhãn theo thời gian}\label{sec:labeling}
+
+Đối với các tên không tồn tại trên PyPI, có thể khẳng định ngay đây là tên ảo giác. Tuy nhiên, với các tên đã tồn tại, việc kết luận phức tạp hơn, do đó chúng tôi xét từng cặp gồm gói $p$ và mô hình gợi ý $m$ theo yếu tố thời gian. Gọi $\Delta_{\mathrm{rel}}(p,m)$ và $\Delta_{\mathrm{cut}}(p,m)$ lần lượt là khoảng thời gian tính từ ngày phát hành và từ cutoff của $m$ đến khi $p$ được tải lên lần đầu. Khi đó, cặp này được xem là không khớp về thời gian nếu
+\begin{equation}
+T_{\delta}(p,m)=\begin{cases}1, & \Delta_{\mathrm{rel}}(p,m)>0 \ \text{hoặc}\ \Delta_{\mathrm{cut}}(p,m)>\delta,\\ 0, & \text{ngược lại,}\end{cases}
+\end{equation}
+trong đó $\delta$ là khoảng đệm cho sự không chắc chắn của cutoff, được đặt bằng 30 ngày, và $T$ ký hiệu $T_{30}$. Nếu $T=1$, gói có sự không nhất quán về thời gian so với cutoff hoặc ngày phát hành đã biết của mô hình. Sự không nhất quán này không chứng minh rằng mô hình chưa từng tiếp xúc với tên gói. Ngược lại, khi $T=0$, chúng tôi không đưa ra kết luận và gán nhãn \emph{trước cutoff}, tuy nhiên điều này không có nghĩa là gói an toàn. Về thời điểm cutoff, Mistral và Nemotron được lấy theo model card. Đối với các mô hình không công bố thông tin này, chúng tôi sử dụng ngày phát hành trọng số đầu tiên, hoặc của mô hình nền được sử dụng lại, làm cận trên.
+
+Bảng~\ref{tab:labels} trình bày tám nhãn thu được. Trong đó, \emph{tên ảo giác đã bị đăng ký} là các gói không vượt qua phép kiểm tra thời gian và không có code hoạt động trong các phiên bản được xem xét (mới nhất, đầu tiên và bốn bản lớn nhất). Do chưa xác định được mục đích đăng ký, chúng tôi không gọi các gói này là mã độc. Bên cạnh đó, một gói chỉ được coi là rỗng khi chúng tôi đã xem được các tệp của gói. Các tên lấy từ hệ sinh thái khác hoặc từ đường dẫn mô-đun cũng được tính là ảo giác.
+
+\begin{table}[tb]
+\caption{Các nhãn và số lượng (38.792 tên).}
+\label{tab:labels}
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{\hspace{4mm}}lr@{}}
+\toprule
+Nhãn & Số tên & Nhãn & Số tên \\
+\midrule
+Ảo giác, chưa đăng ký & 22.881 & Tên thư viện chuẩn & 285 \\
+Trước cutoff (không xét) & 14.355 & Chưa chắc chắn & 72 \\
+Gói thật & 747 & Độc hại đã biết (OSV, Datadog) & 39 \\
+Giữ chỗ, chỉ có metadata & 381 & Ảo giác đã bị đăng ký$^{a}$ & 32 \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\parbox{\textwidth}{\centering\scriptsize $^{a}$ rỗng, tải lên lần đầu sau cutoff; một đăng ký đáng ngờ chưa rõ ý định.}
+\end{table}
+
+Phần lớn các tên được gán nhãn tự động bằng luật. Tuy nhiên, vẫn còn 1.355 tên chưa thể kết luận theo cách này, do đó công cụ hỗ trợ được sử dụng để rà soát thêm. Cụ thể, 1.263 tên trong số này được rà soát hai lượt độc lập, đạt mức đồng thuận 97,5\% (hệ số Cohen $\kappa=0{,}957$), 92 tên còn lại được rà soát một lượt. Tiếp theo, các tên này cùng 11 tên khác được đối chiếu với các nguồn công khai trên Internet bằng công cụ hỗ trợ, và kết quả được nhóm tác giả xem lại. Cuối cùng, 96 trường hợp còn bất đồng hoặc chưa rõ ràng được đọc lại, qua đó 9 nhãn được điều chỉnh. Ngoài ra, 19 nhận định còn tranh cãi cũng được xem xét và 1 nhãn được điều chỉnh.
+
+Vì các nhãn trên có dựa vào thời gian, chúng tôi kiểm tra thêm bằng một cách không dùng đến thông tin này. Hai người trong nhóm chúng tôi làm việc độc lập, cùng xem xét 232 gói trên Internet (qua PyPI Inspector và trang PyPI) và gán nhãn chỉ dựa vào nội dung của gói. Mẫu gồm cả 32 tên ảo giác đã bị đăng ký, 100 gói thật (một nửa trong số đó bị luật cảnh báo), 50 gói giữ chỗ và 50 tên trước cutoff, xếp theo thứ tự ngẫu nhiên. Khi gán nhãn, người chấm không biết gói thuộc nhóm nào, luật đưa ra kết quả gì, cũng không thấy bất kỳ mốc ngày nào. Công cụ hỗ trợ giúp duyệt trang, còn mọi nhãn đều do người chấm quyết định và không gói nào được cài đặt. Mỗi gói nhận một trong bốn nhãn. Gói \emph{có chức năng} khi code thực hiện đúng điều được mô tả, và \emph{giữ chỗ hợp lệ} khi không có code hoạt động nhưng nêu rõ mục đích chính đáng, chẳng hạn chuyển hướng sang gói khác. Gói được gán \emph{không có chức năng, đáng ngờ} khi có dấu hiệu cảnh báo (mô tả theo mẫu, chỉ giữ tên, không rõ tác giả, sao chép gói khác hoặc thực thi mã ngoài) và không có code hoạt động hoặc code làm việc khác với mô tả. Các trường hợp còn lại, ví dụ không xem được tệp, được gán \emph{không xác định được}. Hai người chấm tính độ đồng thuận trước, sau đó mới cùng thảo luận các trường hợp bất đồng.
+
+Để tránh đồng nhất sự không nhất quán về thời gian với tính đáng ngờ của gói, nghiên cứu phân biệt nhãn có thông tin nguồn gốc với nhãn độc lập dựa trên nội dung. Loại thứ nhất phản ánh sự không nhất quán giữa thời điểm đăng ký gói và tri thức của mô hình, còn loại thứ hai đánh giá nội dung gói mà không dựa vào ngày phát hành hay cutoff. Do đó, nhãn dựa trên nội dung là tham chiếu độc lập để đánh giá cơ chế cảnh báo đề xuất.
+
+\subsection{Luật nguồn gốc và các bộ phát hiện}
+
+Luật nguồn gốc được xây dựng dựa trên thời điểm tải lên lần đầu do kho gói ghi nhận, so với mô hình gợi ý gói đó. Cụ thể, một tên đã tồn tại do $m$ gợi ý sẽ bị cảnh báo khi $T(p,m)=1$, còn tên chưa tồn tại sẽ bị cảnh báo ngay, do đó luật không cần huấn luyện. Tuy nhiên, kẻ tấn công vẫn có thể lách luật bằng cách đăng ký tên học được từ mô hình cũ trước cutoff của mô hình mục tiêu. Để khắc phục, bên phòng thủ có thể xây dựng một \emph{danh sách theo dõi}, ghi lại thời điểm đầu tiên phát hiện mỗi tên ảo giác của các mô hình đã phát hành và cảnh báo những gói được tải lên sau thời điểm đó.
+
+Để đánh giá, chúng tôi so sánh luật với hai nhóm bộ phát hiện. Nhóm thứ nhất \emph{chỉ dùng tên gói}, áp dụng hồi quy logistic (LR, $C=4$) trên đặc trưng TF-IDF của các n-gram ký tự 2--5, hoặc gradient boosting (GB) trên các đặc trưng này kết hợp với likelihood của tên theo mô hình code StarCoder2-3B~\cite{lozhkov2024}. Nhóm thứ hai \emph{sử dụng metadata}, áp dụng GB trên metadata của PyPI, bao gồm tuổi gói, số bản phát hành, tệp, chủ sở hữu, liên kết kho code, lượt tải và số sao. Ngoài ra, chúng tôi cũng huấn luyện GB trên đặc trưng tên và $\Delta_{\mathrm{cut}}$ với ràng buộc đơn điệu, trong cả hai trường hợp có và không có mẫu đối kháng.
+
+\section{Thiết lập thực nghiệm và kết quả}
+
+\subsection{Dữ liệu}
+
+Trong thực nghiệm, năm mô hình trọng số mở hiện hành trả lời toàn bộ câu hỏi (Bảng~\ref{tab:rates}). Nhằm đánh giá sự lặp lại của tên ảo giác, với mỗi họ mô hình, chúng tôi chọn khoảng 230 câu hỏi mà mô hình hiện hành đã đưa ra tên không tồn tại. Sau đó, mười phiên bản cũ trả lời mỗi câu 10 lần, còn mô hình hiện hành trả lời thêm chín lần. Ngoài ra, một thử nghiệm nhỏ với Qwen3.5 4B được thực hiện trên máy cục bộ, các mô hình còn lại được truy vấn thông qua DeepInfra. Trong 372.231 câu trả lời, có 270.495 câu thuộc bộ câu hỏi đầy đủ (18.033 câu hỏi, ba tác vụ và năm mô hình hiện hành), số còn lại đến từ các lượt hỏi lại và thử nghiệm nhỏ.
+
+Trong tổng số 38.792 tên, có 15.156 tên đã được đăng ký trước khi mô hình gợi ý, 22.870 tên không xuất hiện trong cả hai ảnh chụp, 470 tên không có lịch sử tải lên và 285 tên thuộc thư viện chuẩn. 11 tên còn lại xuất hiện giữa hai lần chụp, gồm 8 gói thật, 2 gói rỗng và 1 gói giữ chỗ, trong đó có 4 gói được tải lên sau khi mô hình đã gợi ý. 11 tên này giữ nhãn theo ảnh chụp thứ nhất nên được tính trong 22.881 tên ảo giác chưa đăng ký, mặc dù 7 tên trong số đó đã được tải lên trước khi được gợi ý lần đầu. Đối với 32 tên ảo giác đã bị đăng ký, 15 tên ra đời sau ngày phát hành của mô hình từng gợi ý chúng, 17 tên còn lại được xác định dựa trên cutoff chính thức. Khi tăng khoảng đệm $\delta$ lên 90, 180, 365 và 730 ngày, số tên có $T_{\delta}=1$ giảm từ 32 xuống lần lượt còn 31, 27, 22 và 15; nếu chỉ dùng tiêu chí cutoff, số tên còn 31, 26, 20 và 5.
+
+Để đánh giá các bộ phát hiện, chúng tôi gom các tên tương tự nhau thành cụm, trong đó 25\% số cụm dùng để kiểm tra và 20\% số cụm huấn luyện dùng để thẩm định. Mẫu âm là các tên thật và tên trước cutoff do mô hình hiện hành gợi ý. Ngưỡng của mỗi bộ phát hiện học máy được điều chỉnh ở mức 1\% dương tính giả trên mẫu âm thẩm định. Các chỉ số được báo cáo gồm recall, precision, $F_1$ và tỷ lệ dương tính giả (FPR) kèm khoảng Wilson 95\%, riêng các kết quả chính được bổ sung bootstrap theo cụm tên và chủ sở hữu. Do số trường hợp thực tế rất ít, mẫu dương được mô phỏng bằng cách gán cho tên ảo giác chưa đăng ký metadata của một gói ngẫu nhiên đăng ký sau ngày phát hành mô hình. Bên cạnh đó, 28 trường hợp thực tế của các mô hình hiện hành được sử dụng để kiểm chứng. Tuổi trung vị của các gói này là 597 ngày, trong khi của các gói thật mới đăng là 56 ngày.
+
+\subsection{Kết quả}
+
+Như trình bày trong Bảng~\ref{tab:rates}, năm mô hình hiện hành có từ 3,0\% đến 8,7\% số lần nhắc tên gói là ảo giác, thấp hơn đáng kể so với mức 21,7\% của các mô hình mã nguồn mở trước đây~\cite{spracklen2025}. Bên cạnh đó, các câu hỏi từ Stack Overflow gây ảo giác nhiều hơn so với câu hỏi do LLM xây dựng (8,42\% so với 3,47\%), và các câu hỏi gần đây gây ảo giác nhiều hơn so với câu hỏi thuộc mọi thời kỳ (6,79\% so với 4,34\%).
+
+\begin{table}[tb]
+\caption{Các mô hình hiện hành (toàn bộ 18.033 câu hỏi): ngày phát hành, mốc thời gian tham chiếu dùng để gán nhãn và tỷ lệ ảo giác.}
+\label{tab:rates}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Mô hình & Phát hành & Mốc$^{t}$ & Lần nhắc (\%) [CI] & Câu trả lời (\%) & Số tên \\
+\midrule
+Mistral Small 3.2 24B & 2025-06-19 & 2023-10-01$^{o}$ & 8,73 [8,43; 8,99] & 11,65 & 7.167 \\
+Nemotron 3.5 Super & 2026-10-12 & 2025-12-31$^{o}$ & 6,01 [5,75; 6,28] & 6,89 & 4.095 \\
+Qwen3.6 35B-A3B & 2026-04-15 & 2026-04-15$^{u}$ & 5,23 [4,97; 5,51] & 4,12 & 1.637 \\
+MiMo V2.6 Pro & 2026-09-27 & 2026-09-21$^{u}$ & 4,89 [4,66; 5,12] & 7,05 & 6.271 \\
+DeepSeek V4.1 Flash & 2026-10-17 & 2026-09-10$^{u}$ & 3,01 [2,84; 3,19] & 4,09 & 2.049 \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\parbox{\textwidth}{\scriptsize $^{t}$ mốc thời gian tham chiếu: $^{o}$ knowledge cutoff được công bố chính thức (model card); $^{u}$ không công bố cutoff, ước lượng cận trên là ngày phát hành công khai đầu tiên của trọng số hoặc của mô hình nền được dùng lại. Phát hành: ngày của kho trọng số được truy vấn trên Hugging Face. Lần nhắc: tỷ lệ tên được gợi ý là ảo giác. Câu trả lời: tỷ lệ trên mọi câu trả lời, kể cả câu không có tên gói, có ít nhất một tên ảo giác (độ rộng CI Wilson dưới 0,6 điểm). Mỗi mô hình có 54.099 câu trả lời (18.033 câu hỏi, ba tác vụ). Số tên: số tên ảo giác khác nhau. Tính theo cặp: một tên đã đăng ký chỉ tính là ảo giác của một mô hình khi $T(p,m)=1$ (74 lần nhắc được xếp lại; không tỷ lệ nào đổi quá 0,01 điểm).}
+\end{table}
+
+Bảng~\ref{tab:detector} tổng hợp kết quả của các bộ phát hiện theo nhãn có thông tin thời gian. Khi chỉ sử dụng tên gói, AUC đạt 0,778 và tăng lên 0,865 khi bổ sung likelihood của mô hình code. Đối với các bộ sử dụng metadata, tỷ lệ phát hiện trên mẫu mô phỏng đạt tới 99,9\%, tuy nhiên chúng cũng cảnh báo nhầm 99,7\% gói thật mới đăng. Khi loại bỏ đặc trưng tuổi gói, tỷ lệ phát hiện giảm xuống còn 64,3\%, điều này cho thấy các bộ phát hiện phụ thuộc rất lớn vào đặc trưng này. Trong khi đó, luật nguồn gốc tìm được 25 trong số 28 tên ảo giác đã bị đăng ký, tính theo tên gói (recall 89,3\%, khoảng bootstrap 75,9\% đến 100\%).
+
+\begin{table}[tb]
+\caption{Kết quả các bộ phát hiện. FPR đo trên mẫu âm kiểm tra.}
+\label{tab:detector}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Bộ phát hiện & AUC & Mô phỏng & FPR & Đã đăng ký & KTC 95\% \\
+\midrule
+Chỉ tên, $n$-gram + LR & 0,778 & 21,0\% & 1,0\% & -- & -- \\
+Chỉ tên, + mô hình code (GB) & 0,865 & 27,9\% & 1,0\% & -- & -- \\
+Chỉ metadata (GB) & 0,997 & 99,9\% & 2,0\% & 8/28 & 15,3--47,1 \\
+Tên + metadata (GB) & 0,998 & 99,9\% & 1,8\% & 7/28 & 12,7--43,4 \\
+Tên + metadata, bỏ tuổi (GB) & 0,978 & 64,3\% & 1,1\% & 2/28 & 2,0--22,6 \\
+Tên + metadata (GB)$^{p}$ & 0,999 & 100\% & 1,7\% & 12/28 & 26,5--60,9 \\
+Tên + metadata, đối kháng (GB)$^{p}$ & 0,999 & 99,9\% & 1,7\% & 4/28 & 5,7--31,5 \\
+\textbf{Luật nguồn gốc}$^{p}$ & 0,993 & 100\%$^{*}$ & 1,35\% & 25/28$^{*}$ & 72,8--96,3 \\
+Chỉ ngày phát hành$^{p}$ & 0,997 & 100\%$^{*}$ & 0,59\% & 8/28 & 15,3--47,1 \\
+Tên + $\Delta_{\mathrm{cut}}$ (GB)$^{p}$ & 0,997 & 100\% & 1,7\% & 25/28$^{*}$ & 72,8--96,3 \\
+Tên + $\Delta_{\mathrm{cut}}$, đối kháng (GB)$^{p}$ & 0,995 & 87,6\% & 1,5\% & 13/28 & 29,5--64,2 \\
+\bottomrule
+\end{tabular}
+\\[3pt]
+\parbox{\textwidth}{\scriptsize $^{p}$ Đánh giá trên cặp (tên, mô hình), các dòng khác trên tên. $^{*}$ Một phần hoặc hoàn toàn do cách xây dựng.}
+\end{table}
+
+Tiếp theo, Bảng~\ref{tab:content} so sánh các bộ phát hiện theo nhãn nội dung, trong đó gói đáng ngờ được coi là mẫu dương; đây là đánh giá độc lập chính của nghiên cứu. Trước khi trao đổi về 14 trường hợp bất đồng, hai tác giả đã đồng thuận 94,0\% trên 232 gói ($\kappa=0{,}895$). So với nhãn ban đầu, có 188 gói được xác nhận, 7 gói được đổi nhãn và 37 gói không thể kết luận, chủ yếu là các gói giữ chỗ không xem được tệp. Cụ thể, 37 gói này bị loại khỏi Bảng~\ref{tab:content}, gồm 35 gói giữ chỗ và 2 tên ảo giác đã bị đăng ký, trong đó 35 gói không xem được tệp nào. Cụ thể, hai tác giả đánh giá 29 trong số 32 tên ảo giác đã bị đăng ký là đáng ngờ, trong khi không có gói nào đáng ngờ trong 50 gói thật bị cảnh báo cũng như trong các tên trước cutoff. Luật phát hiện được 23 trong số 29 gói đáng ngờ. Trong 6 gói bị bỏ sót, có 3 gói chỉ do phiên bản mô hình cũ gợi ý nên luật không được áp dụng.
+
+\begin{table}[tb]
+\caption{Các bộ phát hiện theo nhãn nội dung độc lập (195 gói, 29 đáng ngờ, 166 gói khác; CI Wilson 95\%; mẫu phân tầng).}
+\label{tab:content}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Bộ phát hiện & TP & FP & FN & Recall (\%) [CI] & Precision (\%) [CI] & F1 & FPR (\%) \\
+\midrule
+Chỉ tên, $n$-gram + LR & 0 & 0 & 29 & 0,0 [0,0; 11,7] & -- & 0,00 & 0,0 \\
+Chỉ metadata (GB) & 6 & 42 & 23 & 20,7 [9,8; 38,4] & 12,5 [5,9; 24,7] & 0,16 & 25,3 \\
+Tên + metadata (GB) & 5 & 40 & 24 & 17,2 [7,6; 34,5] & 11,1 [4,8; 23,5] & 0,14 & 24,1 \\
+Tên + metadata, bỏ tuổi gói (GB) & 3 & 20 & 26 & 10,3 [3,6; 26,4] & 13,0 [4,5; 32,1] & 0,12 & 12,0 \\
+Luật nguồn gốc & 23 & 62 & 6 & 79,3 [61,6; 90,2] & 27,1 [18,8; 37,3] & 0,40 & 37,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mặc dù luật nguồn gốc đạt recall và F1 cao nhất trong các bộ phát hiện được đánh giá, tỷ lệ dương tính giả của luật vẫn còn đáng kể. Ngoài ra, do đánh giá sử dụng mẫu phân tầng, precision quan sát được không nên được hiểu là precision kỳ vọng trên toàn hệ sinh thái PyPI.
+
+\subsection{Phân tích}\label{sec:analysis}
+
+\paragraph{Sự lặp lại và dạng tên.} Kết quả phân tích cho thấy tên ảo giác không xuất hiện một cách ngẫu nhiên. Trong 15.274 tên ảo giác khác nhau do năm mô hình hiện hành đưa ra ở lần hỏi đầu tiên, chỉ 273 tên đã chiếm một phần tư số lần nhắc tên ảo giác và 1.627 tên chiếm một nửa, mặc dù có tới 71,4\% số tên chỉ xuất hiện một lần. Khi hỏi thêm chín lần, mô hình hiện hành lặp lại 69\% đến 94\% số cặp tên và câu hỏi được chọn, đối với phiên bản cũ là 38\% đến 64\%. Các tỷ lệ lặp lại này chỉ phản ánh tập câu hỏi được chọn, không đại diện cho toàn bộ câu hỏi. Ngoài ra, có 1.470 tên hiện chưa được đăng ký, vẫn có thể đăng ký, và được ít nhất ba mô hình gợi ý hoặc xuất hiện ở ít nhất mười câu hỏi. Các tên này chiếm 42,9\% số lần nhắc tên ảo giác, do đó rất phù hợp để đưa vào danh sách theo dõi. Về hình thức, 57,0\% số tên không liên quan đến gói nào đã biết, 18,8\% được ghép thêm từ vào một tên phổ biến và chỉ 0,9\% là lỗi gõ một ký tự. Điều này cho thấy các phương pháp phòng thủ dựa trên độ tương đồng chỉ tiếp cận được khoảng 28\% số tên. Bên cạnh đó, một số lần đăng ký có dấu hiệu cố ý, cụ thể 21 trong số 32 gói có các biểu hiện như mô tả theo mẫu, ghi chú giữ tên, không rõ tác giả hoặc chủ sở hữu nắm giữ nhiều tên tương tự.
+
+\paragraph{Vì sao bộ dùng metadata thất bại.} Nguyên nhân chủ yếu nằm ở tuổi gói, khi có tới 22 trong số 28 tên ảo giác đã bị đăng ký hơn một năm tuổi. Trong nhóm này, bộ sử dụng metadata chỉ nhận ra 5 tên (FPR 0,9\%), trong khi luật nhận ra 20 tên (FPR 1,7\%). Ngược lại, với các gói dưới 91 ngày tuổi, bộ sử dụng metadata cảnh báo toàn bộ gói mô phỏng nhưng đồng thời cũng cảnh báo toàn bộ gói thật còn mới. Bên cạnh đó, mỗi trường hợp trong 28 tên được ghép với 20 gói thật có tuổi gần nhất hiện có (trung vị 1.394 ngày so với 597 ngày). Trên tập này, bộ sử dụng metadata nhận ra 8 tên với FPR 13,4\%, trong khi luật nhận ra 25 tên nhưng có FPR cao hơn, ở mức 19,1\%.
+
+\paragraph{Hạn chế của luật.} Hạn chế lớn nhất của luật là precision còn thấp. Cụ thể, luật cảnh báo 380 tên đã tồn tại ở các mô hình hiện hành, nhưng chỉ có 25 tên là ảo giác đã bị đăng ký (6,6\%, $F_1=0{,}12$), còn lại gồm 313 gói thật, 31 trường hợp chưa rõ và 11 gói giữ chỗ. Đối với những tên này, cảnh báo là đúng về phía mô hình, vì mô hình không thể biết tên đó, nhưng chưa đúng về bản thân gói. Trong các mô hình, Mistral Small 3.2 có tỷ lệ dương tính giả cao nhất (4,3\%), nguyên nhân có thể do cutoff chính thức sớm hơn thực tế. Bên cạnh đó, recall cũng cần được xem xét thận trọng do chưa hoàn toàn độc lập. Mặc dù vậy, luật vẫn phát hiện được 18 trong số 20 trường hợp có dấu hiệu đáng ngờ không liên quan đến thời gian, và nhãn nội dung trong Bảng~\ref{tab:content} cũng cho thứ hạng tương tự.
+
+\paragraph{Né tránh.} Ngoài ra, chúng tôi mô phỏng trường hợp kẻ tấn công chủ động đăng ký những tên mà mô hình thường lặp lại, chờ đợi, có thể mua sao và lượt tải, sao chép metadata của gói thật và được phép thử bộ phát hiện (Hình~\ref{fig:evasion}). Đối với bộ sử dụng tên và metadata, tỷ lệ lọt không vượt quá 0,3\% số câu hỏi lặp lại trong 30 ngày đầu, tuy nhiên tăng lên 21\% sau một năm và 53\% nếu chi thêm 10 USD để tăng độ phổ biến. Trong khi đó, việc chờ đợi hay mua độ phổ biến đều không ảnh hưởng đến luật. Điểm yếu của luật nằm ở các tên được đăng ký trước cutoff của mô hình mục tiêu, khi đó tỷ lệ lọt kỳ vọng trung bình là 42\%. Việc sử dụng danh sách theo dõi giúp giảm tỷ lệ này xuống còn 3,2\%, mặc dù đây là ước lượng lạc quan do hai bên sử dụng chung bộ câu hỏi. Các kết quả này phản ánh độ bền vững trong thiết lập mô phỏng giả định, chưa chứng minh khả năng chống chịu trước các cuộc tấn công thích nghi trong thực tế. Cần có bộ câu hỏi độc lập và thêm quan sát thực tế để định lượng hiệu quả của danh sách theo dõi.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.6\textwidth, height=34mm, xlabel={Số ngày kẻ tấn công chờ sau khi đăng ký}, ylabel={Tỷ lệ lọt (\%)}, xmin=0, xmax=365, ymin=0, ymax=90, ytick={0,20,40,60,80}, xtick={0,30,90,365}, grid=major, grid style={gray!25}, legend pos=outer north east, legend columns=1, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}, tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+\addplot[thick, mark=*, mark size=1.2pt] coordinates {(0,0.0) (30,0.3) (90,3.0) (365,21.0)};
+\addplot[thick, densely dashed, mark=o, mark size=1.2pt] coordinates {(0,0.2) (30,4.0) (90,29.3) (365,52.8)};
+\addplot[thick, dashed, mark=square*, mark size=1.2pt] coordinates {(0,0.7) (30,0.8) (90,10.2) (365,6.5)};
+\addplot[thick, dotted, mark=triangle*, mark size=1.4pt] coordinates {(0,25.2) (30,25.2) (90,25.2) (365,25.2)};
+\addplot[very thick, mark=diamond*, mark size=1.6pt] coordinates {(0,0) (30,0) (90,0) (365,0)};
+\addplot[thin, gray, dashdotted] coordinates {(0,82.0) (365,82.0)};
+\legend{Tên + metadata, Tên + metadata (10 USD), Tên + metadata (đối kháng), Tên + $\Delta$ (đối kháng), Luật; tên + $\Delta$, Giới hạn trên}
+\end{axis}
+\end{tikzpicture}
+\caption{Tỷ lệ lọt theo thời gian chờ, trung bình trên năm mô hình, không mua độ phổ biến trừ khi ghi rõ (đối kháng: một lần huấn luyện). Luật bằng 0 theo cách dựng; giới hạn trên do số tên còn đăng ký được quyết định.}
+\label{fig:evasion}
+\end{figure}
+
+\section{Kết luận}
+
+Bài báo này trình bày bộ dữ liệu có yếu tố thời gian gồm 38.792 tên gói do các LLM trọng số mở gợi ý, trong đó có 22.881 tên ảo giác chưa đăng ký và 32 gói rỗng đã được đăng ký. Do tên ảo giác có tính tập trung và thường lặp lại, các kho gói hoàn toàn có thể theo dõi khoảng 1.500 tên. Kết quả cũng cho thấy các bộ phát hiện dựa trên metadata bỏ sót phần lớn trường hợp đã bị đăng ký do phụ thuộc nhiều vào tuổi gói. Ngược lại, việc so sánh thời điểm tải lên với mô hình gợi ý mang lại cảnh báo dễ giải thích và, trong thiết lập mô phỏng, không bị ảnh hưởng bởi việc chờ đợi hay mua độ phổ biến. Tuy nhiên, sự không nhất quán về thời gian không tự nó chứng minh một gói là đáng ngờ hoặc độc hại.
+
+Tuy nhiên, nghiên cứu vẫn còn một số hạn chế. Phạm vi mới chỉ gồm Python và PyPI, với một bộ câu hỏi và một nhà cung cấp dịch vụ suy luận. Thời điểm cutoff có thể chưa chính xác, đồng thời một gói chiếm tên có code hoạt động mà không nằm trong danh sách mã độc sẽ bị coi là gói thật. Phần lớn nhãn được rà soát bằng công cụ hỗ trợ, tác giả chỉ kiểm tra mẫu gồm 232 gói. Kết quả phát hiện dựa trên tấn công mô phỏng và chỉ có 28 trường hợp thực tế, chưa có phương pháp đối sánh đã công bố. Ngoài ra, khi triển khai, luật còn yêu cầu trình quản lý gói biết được mô hình nào đã gợi ý tên. Trong thời gian tới, nghiên cứu sẽ tiếp tục thu thập ảnh chụp PyPI, mở rộng sang npm và đánh giá danh sách theo dõi trên bộ câu hỏi độc lập.
+
+\sloppy
+Về vấn đề đạo đức, chúng tôi không đăng ký bất kỳ tên nào, không chạy các gói được rà soát và không công bố danh sách tên ảo giác chưa đăng ký. Mã nguồn, cấu trúc dữ liệu, hướng dẫn gán nhãn, tệp kết quả, các bước tái lập và 32 tên ảo giác đã bị đăng ký được công bố tại \url{https://github.com/nguyen-cong-thanh/slopsquatting-provenance}, bộ dữ liệu đầy đủ sẽ được cung cấp khi có yêu cầu. Các ảnh chụp PyPI được thực hiện vào ngày 12 và 30/11/2026.
+
+\begin{credits}
+\subsubsection{Sử dụng công cụ AI.} Các công cụ hỗ trợ dùng để kiểm tra bước trích xuất tên và rà soát nhãn (Mục 2.1 và~\ref{sec:labeling}) là công cụ dựa trên mô hình ngôn ngữ lớn (Claude, GPT-6.1 và các tác nhân LLM). LLM cũng hỗ trợ soạn và dịch bản thảo. Các tác giả đã xem lại mọi kết quả và chịu hoàn toàn trách nhiệm về nội dung.
+
+\subsubsection{\discintname} Các tác giả không có xung đột lợi ích nào liên quan đến nội dung bài báo.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\end{document}
+
