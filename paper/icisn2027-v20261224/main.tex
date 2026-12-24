@@ -27,11 +27,10 @@
 \maketitle
 
 \begin{abstract}
-\emergencystretch=1em
 AI agents built on large language models (LLMs) have been widely adopted to suggest and write code in software development. However, these agents often recommend non-existent packages, introducing supply-chain security risks through slopsquatting. Existing approaches mainly check whether a name exists in the registry, making it difficult to distinguish genuine packages from suspicious registrations. This study presents a time-aware dataset of 38,792 package names from 372,231 responses of 16 open-weight model versions, labeled using knowledge cutoffs, first upload times and package content. It includes 22,881 unregistered hallucinations and 32 empty packages registered after the cutoff. A lightweight provenance rule is also proposed, which compares the upload time of a package with the release and cutoff dates of the model. Against content labels assigned independently of dates, the rule achieves 79.3\% recall and 27.1\% precision. With provenance-based annotations, it identifies 25 of the 28 registered hallucinations linked to current models with 6.6\% precision, whereas metadata detectors identify at most 12, although they catch 99.9\% of simulated attacks. These findings reveal the limitations of metadata-based detection. The rule provides explainable warnings rather than confirmed malware classification.
 \end{abstract}
 
-\keywords{Slopsquatting \and Package hallucination \and Temporal provenance \and Large language models \and Software supply-chain security \and PyPI.}
+{\sloppy\keywords{Slopsquatting \and Package hallucination \and Temporal provenance \and Large language models \and Software supply-chain security \and PyPI.}\par}
 \end{abstract}
 
 \section{Introduction}
