@@ -1,0 +1,36 @@
+# Bảng ánh xạ module -> gói bổ sung cho pipreqs_mapping.txt (ưu tiên hơn bảng pipreqs).
+# Thêm khi gặp module có thật mà tên khác tên gói. Định dạng: tên_module:tên_gói
+aws_cdk:aws-cdk-lib
+mpl_toolkits:matplotlib
+opentelemetry:opentelemetry-api
+win32com:pywin32
+win32api:pywin32
+win32con:pywin32
+win32gui:pywin32
+win32process:pywin32
+win32clipboard:pywin32
+win32file:pywin32
+win32service:pywin32
+pythoncom:pywin32
+vagrant:python-vagrant
+docx:python-docx
+pptx:python-pptx
+fitz:PyMuPDF
+attr:attrs
+pkg_resources:setuptools
+# Bổ sung 11/11/2026 (đã kiểm tra tên gói có trên PyPI)
+objc:pyobjc
+Foundation:pyobjc
+AppKit:pyobjc
+bluetooth:pybluez
+tencentcloud:tencentcloud-sdk-python
+dbus:dbus-python
+debug_toolbar:django-debug-toolbar
+neutronclient:python-neutronclient
+novaclient:python-novaclient
+openslide:openslide-python
+skia:skia-python
+opensearchpy:opensearch-py
+datadog_checks:datadog-checks-base
+graphql_jwt:django-graphql-jwt
+colcon_core:colcon-core

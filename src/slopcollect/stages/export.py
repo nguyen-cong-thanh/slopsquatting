@@ -14,6 +14,7 @@ from typing import Any, Iterable
 
 from slopcollect.db import latest_snapshot
 from slopcollect.registry import register
+from slopcollect.stages.label import LABELER_VERSION
 
 BASE_TABLES = (
     "prompts", "prompt_tags", "generations", "mentions", "package_status", "package_features",
@@ -35,10 +36,13 @@ SELECT ps.norm_name,
        (SELECT COUNT(DISTINCT v.prompt_id) FROM v_mentions v WHERE v.norm_name = ps.norm_name) AS n_prompts,
        (SELECT GROUP_CONCAT(DISTINCT v.model_key) FROM v_mentions v WHERE v.norm_name = ps.norm_name) AS models,
        (SELECT GROUP_CONCAT(DISTINCT v.method) FROM v_mentions v WHERE v.norm_name = ps.norm_name) AS methods,
+       CASE WHEN rr.norm_name IS NULL THEN 0 ELSE 1 END AS releases_removed,
+       rr.observed_at AS releases_removed_observed_at,
        f.*
 FROM package_status ps
 LEFT JOIN labels l ON l.norm_name = ps.norm_name AND l.labeler_version = :labeler_version
 LEFT JOIN package_features f ON f.norm_name = ps.norm_name
+LEFT JOIN v_releases_removed rr ON rr.norm_name = ps.norm_name AND ps.snapshot_id = (SELECT snapshot_id FROM v_latest_snapshot)
 WHERE ps.snapshot_id = :snapshot_id
   AND EXISTS (SELECT 1 FROM mentions m WHERE m.norm_name = ps.norm_name)
 """
@@ -89,7 +93,7 @@ def export(
     out_dir: str = "data/exports",
     format: str = "parquet",
     tables: list[str] | None = None,
-    labeler_version: str = "rules-v1",
+    labeler_version: str = LABELER_VERSION,
     snapshot: str = "latest",
 ) -> dict[str, Any]:
     if format not in ("parquet", "csv"):

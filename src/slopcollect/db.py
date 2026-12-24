@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
+import time
 from pathlib import Path
 
 SCHEMA_VERSION = 1
@@ -187,6 +189,16 @@ CREATE TABLE IF NOT EXISTS selections (
   run_id TEXT,
   PRIMARY KEY (selection_id, norm_name, model_key, prompt_id)
 );
+
+-- Tập tên mẫu lấy từ PyPI (không do LLM gợi ý): gói mới đăng, gói ngẫu nhiên. Dùng để mô phỏng
+-- metadata gói mới và đo báo nhầm của bộ phát hiện.
+CREATE TABLE IF NOT EXISTS name_samples (
+  sample_id TEXT NOT NULL,
+  norm_name TEXT NOT NULL,
+  extra_json TEXT,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (sample_id, norm_name)
+);
 """
 
 VIEWS = """
@@ -202,6 +214,16 @@ LEFT JOIN generations p ON p.gen_id = g.parent_gen_id;
 DROP VIEW IF EXISTS v_latest_snapshot;
 CREATE VIEW v_latest_snapshot AS
 SELECT snapshot_id FROM pypi_snapshots ORDER BY fetched_at DESC, snapshot_id DESC LIMIT 1;
+
+-- Cờ "đã gỡ hết bản phát hành": tên CÓ trong danh sách PyPI (bản chụp mới nhất, tức đã có người đăng ký và vẫn giữ tên)
+-- nhưng API JSON trả 404 lúc thu metadata (PyPI chỉ trả JSON khi còn ít nhất một bản phát hành). Chỉ là cờ, không đổi
+-- nhãn: 404 không chứng minh model bịa tên (quyết định 30/11/2026, docs/du-lieu/hien-trang-30-11.md mục 3.2a).
+DROP VIEW IF EXISTS v_releases_removed;
+CREATE VIEW v_releases_removed AS
+SELECT ps.norm_name, m.fetched_at AS observed_at
+FROM package_status ps
+JOIN metadata_raw m ON m.norm_name = ps.norm_name AND m.source = 'pypi_json' AND m.http_status = 404
+WHERE ps.snapshot_id = (SELECT snapshot_id FROM v_latest_snapshot) AND ps.exists_on_pypi = 1;
 """
 
 # Thứ tự gộp; generations xử lý riêng (ưu tiên bản thành công).
@@ -219,6 +241,7 @@ MERGE_TABLES = (
     "known_lists",
     "labels",
     "selections",
+    "name_samples",
 )
 
 
@@ -232,6 +255,22 @@ def connect_readonly(path: Path | str) -> sqlite3.Connection:
     return conn
 
 
+def _schema_current(conn: sqlite3.Connection) -> bool:
+    """CSDL đã có đủ bảng, chỉ mục và view đúng bản code chưa (chỉ đọc, không cần khóa ghi)."""
+    try:
+        row = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+    except sqlite3.OperationalError:
+        return False
+    if row is None or int(row[0]) != SCHEMA_VERSION:
+        return False
+    have = {r[0]: r[1] for r in conn.execute("SELECT name, sql FROM sqlite_master")}
+    names = re.findall(r"CREATE (?:TABLE|INDEX) IF NOT EXISTS (\w+)", SCHEMA)
+    if any(n not in have for n in names):
+        return False
+    views = re.findall(r"(CREATE VIEW (\w+) AS.*?);", VIEWS, re.S)
+    return all(have.get(name) == sql for sql, name in views)
+
+
 def connect(path: Path | str) -> sqlite3.Connection:
     p = Path(path)
     if str(p) != ":memory:":
@@ -242,8 +281,18 @@ def connect(path: Path | str) -> sqlite3.Connection:
     # synchronous = FULL: mất điện / tắt cứng máy giữa lúc ghi cũng không hỏng file
     # (NORMAL ở chế độ DELETE còn một xác suất nhỏ hỏng file). Ghi ~15 giây một lần nên không chậm đáng kể.
     conn.execute("PRAGMA synchronous = FULL")
-    conn.executescript(SCHEMA)
-    conn.executescript(VIEWS)
+    # Tạo bảng/view cần khóa ghi; executescript không chờ hết timeout khi một luồng khác đang ghi,
+    # nên tự thử lại (chạy hai luồng cùng lúc trên một CSDL).
+    # CSDL đã đúng bản thì bỏ qua: DROP/CREATE VIEW cần khóa ghi, dễ bị luồng khác đang ghi chặn.
+    for attempt in range(0 if _schema_current(conn) else 30):
+        try:
+            conn.executescript(SCHEMA)
+            conn.executescript(VIEWS)
+            break
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) or attempt == 29:
+                raise
+            time.sleep(2)
     cur = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'")
     row = cur.fetchone()
     if row is None:
@@ -295,6 +344,8 @@ def merge_from(conn: sqlite3.Connection, other: Path | str) -> dict[str, int]:
             added["generations"] = conn.total_changes - before
             for t in MERGE_TABLES:
                 cols = [c for c in table_columns(conn, t) if c in set(table_columns(conn, t, "src"))]
+                if not cols:  # CSDL nguồn tạo từ bản code cũ, chưa có bảng này
+                    continue
                 col_list = ", ".join(cols)
                 before = conn.total_changes
                 conn.execute(f"INSERT OR IGNORE INTO main.{t} ({col_list}) SELECT {col_list} FROM src.{t}")

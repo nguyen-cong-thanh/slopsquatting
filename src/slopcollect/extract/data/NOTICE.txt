@@ -1,0 +1,4 @@
+pipreqs_mapping.txt
+  Nguồn: https://github.com/bndr/pipreqs/blob/48dbafd39003b9de177b8d314795e45797555850/pipreqs/mapping
+  Giấy phép: Apache License 2.0 (pipreqs, Vadim Kravcenko và cộng sự)
+  Định dạng: mỗi dòng "tên_module:tên_gói". Tải về ngày 11/11/2026, không sửa nội dung.

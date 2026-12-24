@@ -11,6 +11,7 @@ from typing import Any
 
 from slopcollect.registry import register
 from slopcollect.util import stable_order_key
+from slopcollect.stages.label import LABELER_VERSION
 
 
 @register("stage", "select_variants")
@@ -19,7 +20,7 @@ def select_variants(
     selection_id: str = "variants-v1",
     n: int = 500,
     labels: list[str] | None = None,
-    labeler_version: str = "rules-v1",
+    labeler_version: str = LABELER_VERSION,
     models: list[str] | None = None,
     tasks: list[str] | None = None,
     methods: list[str] | None = None,
@@ -68,7 +69,7 @@ def select_variants(
 
     with conn:
         # Chọn lại thì thay lựa chọn cũ; nếu chỉ định models thì chỉ thay phần của các model đó
-        # (GLM chạy sau, chọn riêng mà không xóa lựa chọn của model khác trong cùng selection_id).
+        # (model chạy sau được chọn riêng mà không xóa lựa chọn của model khác trong cùng selection_id).
         if models:
             for m in models:
                 conn.execute("DELETE FROM selections WHERE selection_id = ? AND model_key = ?", (selection_id, m))

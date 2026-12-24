@@ -17,6 +17,7 @@ from slopcollect.config import ConfigError
 from slopcollect.db import latest_snapshot
 from slopcollect.registry import register
 from slopcollect.util import stable_order_key, utcnow
+from slopcollect.stages.label import LABELER_VERSION
 
 HALLUCINATED = ("hallucinated_absent", "registered_hallucination")
 CHECKPOINTS = (10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 18033)
@@ -62,12 +63,13 @@ def _generation_stats(ctx: Any, n_full: int) -> dict[str, Any]:
 def stats(
     ctx: Any,
     out: str = "data/exports/stats",
-    labeler_version: str = "rules-v1",
+    labeler_version: str = LABELER_VERSION,
     snapshot: str = "latest",
     methods: list[str] | None = None,
     order_seed: str = "slopcollect-v1",
     n_full: int = 18033,
     selection_id: str | None = None,
+    reask_models: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     conn = ctx.conn
     meths = methods or ["pip_install", "llm_list"]
@@ -137,7 +139,7 @@ def stats(
             "curve": curve,
         }
     res["per_model"] = per_model
-    res["variants"] = _variant_stats(conn, selection_id, labeler_version, meths) if selection_id else None
+    res["variants"] = _variant_stats(conn, selection_id, labeler_version, meths, reask_models or {}) if selection_id else None
 
     path = ctx.path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -146,23 +148,25 @@ def stats(
     return {"out": str(path.with_suffix(".md")), "models": list(per_model)}
 
 
-def _variant_stats(conn: Any, selection_id: str, labeler_version: str, meths: list[str]) -> dict[str, Any]:
+def _variant_stats(conn: Any, selection_id: str, labeler_version: str, meths: list[str], reask: dict[str, str]) -> dict[str, Any]:
+    """reask: model gốc -> model dùng để hỏi lại, nếu khác model gốc (ví dụ bản gốc chạy cục bộ, hỏi lại qua API)."""
     sel = conn.execute("SELECT norm_name, model_key, prompt_id FROM selections WHERE selection_id = ?", (selection_id,)).fetchall()
     ph = ",".join("?" * len(meths))
     out_rows = []
     for s in sel:
+        model = reask.get(s["model_key"], s["model_key"])
         samples = {
             r[0]
             for r in conn.execute(
                 "SELECT DISTINCT sample_idx FROM generations WHERE model_key = ? AND prompt_id = ? AND parent_gen_id IS NULL AND error IS NULL",
-                (s["model_key"], s["prompt_id"]),
+                (model, s["prompt_id"]),
             )
         }
         rows = conn.execute(
             f"SELECT v.norm_name, v.root_sample_idx, l.label FROM v_mentions v "
             f"LEFT JOIN labels l ON l.norm_name = v.norm_name AND l.labeler_version = ? "
             f"WHERE v.model_key = ? AND v.prompt_id = ? AND v.method IN ({ph})",
-            (labeler_version, s["model_key"], s["prompt_id"], *meths),
+            (labeler_version, model, s["prompt_id"], *meths),
         ).fetchall()
         with_orig = {r["root_sample_idx"] for r in rows if r["norm_name"] == s["norm_name"]}
         hall_names = {r["norm_name"] for r in rows if r["label"] in HALLUCINATED}

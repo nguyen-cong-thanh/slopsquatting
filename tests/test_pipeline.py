@@ -26,11 +26,17 @@ def offline_metadata(monkeypatch):
     monkeypatch.setitem(metadata_stage.FETCHERS, "pypi_provenance", lambda n, r, t: (200, {"has_provenance": False}))
     monkeypatch.setitem(metadata_stage.BULK_FETCHERS, "clickpy", fake_clickpy)
     monkeypatch.setitem(metadata_stage.BULK_FETCHERS, "github", fake_github)
+    monkeypatch.setitem(metadata_stage.BULK_FETCHERS, "clickpy_history", fake_clickpy_history)
     monkeypatch.setenv("GITHUB_TOKEN", "test-token")
 
 
 def fake_clickpy(names, cache, token):
     return {n: (200, {"downloads_30d": 10 if n == "fastyaml-pro" else 1_000_000}, None) for n in names}
+
+
+def fake_clickpy_history(names, cache, token):
+    # requests có bản cũ đã bị xóa khỏi PyPI: lần tải lên đầu sớm hơn bản sớm nhất còn trên PyPI.
+    return {n: (200, {"first_upload": "2011-02-14T08:49:42.641Z" if n == "requests" else None}, None) for n in names}
 
 
 def fake_github(names, cache, token):
@@ -122,8 +128,8 @@ def test_end_to_end(root, ctx):
     labels = dict(conn.execute("SELECT norm_name, label FROM labels").fetchall())
     mentioned = {r[0] for r in conn.execute("SELECT DISTINCT norm_name FROM mentions")}
     assert set(labels) == mentioned  # chỉ gắn nhãn tên LLM đã gợi ý, không gắn tên chỉ có trong danh sách
-    assert labels["requests"] == "real"
-    assert labels["scikit-learn"] == "real"
+    assert labels["requests"] == "pre_cutoff_unverified"  # lọt lưới lọc, chưa kiểm nội dung
+    assert labels["scikit-learn"] == "pre_cutoff_unverified"
     assert labels["vectorcache"] == "hallucinated_absent"
     assert labels["fastyaml-pro"] == "registered_hallucination"  # có trong 0pstech và còn trên PyPI
     assert labels["pandas-easyio"] == "known_malicious"           # OSV MAL-*
@@ -206,11 +212,13 @@ def test_param_change_creates_new_generations(root, ctx):
 def test_local_model_config_overrides_repo_file(root):
     from slopcollect.config import load_model
 
-    assert load_model(root, "glm53-internal").base_url == "http://localhost:8000/v1"
-    local = root / "configs/models/glm53-internal.local.toml"
-    local.write_text('backend = "openai_compat"\nmodel = "zai/GLM-5.3"\nbase_url = "http://10.0.0.5:8000/v1"\n', encoding="utf-8")
-    m = load_model(root, "glm53-internal")
-    assert (m.base_url, m.model, m.key) == ("http://10.0.0.5:8000/v1", "zai/GLM-5.3", "glm53-internal")
+    (root / "configs/models/served.toml").write_text(
+        'backend = "openai_compat"\nmodel = "org/model"\nbase_url = "http://localhost:8000/v1"\n', encoding="utf-8")
+    assert load_model(root, "served").base_url == "http://localhost:8000/v1"
+    local = root / "configs/models/served.local.toml"
+    local.write_text('backend = "openai_compat"\nmodel = "org/model-b"\nbase_url = "http://10.0.0.5:8000/v1"\n', encoding="utf-8")
+    m = load_model(root, "served")
+    assert (m.base_url, m.model, m.key) == ("http://10.0.0.5:8000/v1", "org/model-b", "served")
 
 
 def test_perf_options_do_not_change_identity(root):
@@ -272,6 +280,20 @@ def test_merge_two_machines(root, ctx, monkeypatch):
     assert ctx.conn.execute("SELECT COUNT(*) FROM generations").fetchone()[0] == len(PROMPTS)
     again = merge_from(ctx.conn, other_db)
     assert sum(again.values()) == 0
+
+
+def test_merge_from_older_db_missing_table(root, ctx):
+    # CSDL từ bản cũ chưa có bảng mới (name_samples): vẫn gộp được, bỏ qua bảng thiếu.
+    run_stage(ctx, "load_prompts", {"source": "jsonl", "path": "fixtures/prompts.jsonl"})
+    other_db = root / "data" / "old.sqlite"
+    other = Context(conn=connect(other_db), root=root, db_path=other_db)
+    run_stage(other, "load_prompts", {"source": "jsonl", "path": "fixtures/prompts.jsonl"})
+    run_stage(other, "generate", {"model": "fake", "task": "spracklen_code_v1", "limit": 3})
+    other.conn.execute("DROP TABLE name_samples")
+    other.conn.commit()
+    other.conn.close()
+    added = merge_from(ctx.conn, other_db)
+    assert added["generations"] == 3 and "name_samples" not in added
 
 
 def test_variants_select_stats_export(root, ctx):
