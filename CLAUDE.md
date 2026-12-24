@@ -2,6 +2,7 @@
 
 - Trả lời bằng tiếng Việt. Tối ưu chi phí token.
 - Khi viết hoặc sửa bài báo (`paper/`), luôn đối chiếu cách viết của thầy Duc-Tho Mai (Học viện Kỹ thuật mật mã) để bám theo câu từ, lời văn. Không chép lại lỗi ngữ pháp trong bài mẫu.
+- Thầy Duc-Tho Mai là thầy hướng dẫn. Mỗi lần viết hoặc sửa một đoạn trong bài đều phải bám theo văn phong, câu từ của thầy; câu thầy đề xuất trong bản nhận xét được ưu tiên dùng nguyên văn (sau khi kiểm số liệu và dẫn nguồn).
 - Outline bài đã chốt, không thay đổi. Không đổi số liệu khi chỉ sửa câu chữ.
 
 ## Lối viết rút ra từ bài mẫu
@@ -11,6 +12,7 @@
 - Dẫn bảng, hình: "Table x summarizes…", "The overall architecture… is described in Figure x" / "Bảng x trình bày…".
 - Nêu kết quả: "Experimental results show that… / Kết quả thực nghiệm cho thấy…".
 - Nối ý: In addition, Moreover, In contrast, Finally / Bên cạnh đó, Ngoài ra, Cụ thể, Cuối cùng.
+- Cụm thầy dùng khi nhận xét bài (2026): "To address this gap", "This study addresses this problem through…", "To avoid conflating…, we distinguish…", "Accordingly, …", "Although …, … remains substantial", "These results characterize … rather than demonstrate …"; nói chừng mực ("requires further investigation", "risk assessment", không khẳng định quá mức).
 
 ## Bài mẫu
 
