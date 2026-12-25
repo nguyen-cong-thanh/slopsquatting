@@ -50,6 +50,8 @@ Những năm gần đây, các mô hình ngôn ngữ lớn (LLM) được ứng 
 
 Tiếp nối hướng nghiên cứu này, Krishna \etal~\cite{krishna2025} chỉ ra rằng tỷ lệ ảo giác không chỉ phụ thuộc vào mô hình mà còn vào ngôn ngữ lập trình, kích thước mô hình và mức độ cụ thể của yêu cầu. Churilov~\cite{churilov2026} lặp lại phương pháp của Spracklen \etal{} trên năm mô hình tiên tiến năm 2026 với 199.840 lượt sinh code Python và JavaScript, ghi nhận tỷ lệ từ 3,6\% đến 5,0\% số lần nhắc tên gói. Khoảng 1\% số tên này đã bị đăng ký trong vòng sáu tháng, trong đó một tên kèm mã độc. Để lọc các tên gói ảo giác, Raj và Sahu~\cite{raj2026} kết hợp việc kiểm tra sự tồn tại trên PyPI với mô hình rừng ngẫu nhiên trên các đặc trưng của tên gói và metadata cho các mô hình sinh code chạy cục bộ, và nhận thấy một nửa số tên bị cảnh báo là gói đã có trên PyPI. Bên cạnh đó, Trend Micro~\cite{trendmicro2025} ghi nhận khoảng 100 tên không tìm thấy từ 14 mô hình và tác nhân lập trình, còn 0pstech~\cite{opstech2026} liệt kê khoảng 1.100 tên ảo giác trên PyPI từ ba mô hình thương mại. Xét rộng hơn, slopsquatting thuộc nhóm tấn công chuỗi cung ứng phần mềm~\cite{ohm2020,ladisa2023}, trong đó gần gũi nhất là tấn công gây nhầm lẫn tên gói. Neupane \etal~\cite{neupane2023} rút ra 13 cơ chế gây nhầm lẫn từ hơn 1.200 vụ tấn công đã ghi nhận và cho thấy công cụ hiện có bỏ sót phần lớn các cặp tên dễ nhầm, trong khi ConfuGuard~\cite{jiang2025} sử dụng metadata để phát hiện các tấn công này trên bảy kho gói, giảm tỷ lệ dương tính giả từ 80\% xuống 28\%. Điểm khác biệt là trong slopsquatting, tên gói do mô hình lựa chọn chứ không phải do kẻ tấn công, vì vậy phương pháp so khớp chuỗi sẽ bỏ sót phần lớn các trường hợp (Mục~\ref{sec:analysis}).
 
+Tuy nhiên, các nghiên cứu này còn những hạn chế nhất định: một số chỉ đo tần suất xuất hiện của tên ảo giác, trong khi một số khác dựa vào việc kiểm tra sự tồn tại hoặc metadata, vốn chưa đủ đối với một tên vừa mới được đăng ký.
+
 Mặc dù việc phân tích ảo giác tên gói đã đạt nhiều tiến bộ, việc phân biệt gói thật với các đăng ký đáng ngờ vẫn còn khó khăn khi trạng thái tồn tại của gói thay đổi theo thời gian. Tuy nhiên, mối liên hệ giữa mốc thời gian riêng của từng mô hình, lịch sử đăng ký gói và nội dung gói được đánh giá độc lập vẫn cần được nghiên cứu thêm. Để giải quyết vấn đề này, nghiên cứu thực hiện đặc trưng hóa có yếu tố thời gian và đề xuất cơ chế cảnh báo dựa trên nguồn gốc, có khả năng giải thích, cho PyPI. Các đóng góp chính được tóm lược như sau:
 \begin{enumerate}
 \item \textbf{Bộ dữ liệu có yếu tố thời gian để phân tích ảo giác tên gói.} Nghiên cứu xây dựng bộ dữ liệu từ nhiều mô hình, gồm 38.792 tên gói trích từ 372.231 câu trả lời, liên kết gợi ý gói với ảnh chụp kho, mốc thời gian của từng mô hình và nhãn nội dung gói.
@@ -57,7 +59,7 @@ Mặc dù việc phân tích ảo giác tên gói đã đạt nhiều tiến b�
 \item \textbf{Cơ chế cảnh báo dựa trên nguồn gốc, có khả năng giải thích.} Một luật cảnh báo gọn nhẹ theo thời gian được đề xuất và đánh giá so với các bộ phát hiện thông thường trên cả nhãn có thông tin thời gian và nhãn nội dung độc lập.
 \end{enumerate}
 
-Phần còn lại của bài báo được tổ chức như sau: Mục~\ref{sec:method} trình bày phương pháp đề xuất, Mục~\ref{sec:experiments} trình bày thực nghiệm, và Mục~\ref{sec:conclusion} kết luận bài báo.
+Các phần tiếp theo của bài báo được bố cục như sau. Mục~\ref{sec:method} trình bày phương pháp đề xuất, từ xử lý dữ liệu, gán nhãn theo thời gian đến luật nguồn gốc. Tiếp theo, kết quả thực nghiệm và phân tích được trình bày trong Mục~\ref{sec:experiments}. Cuối cùng, Mục~\ref{sec:conclusion} đưa ra kết luận và hướng phát triển.
 
 \section{Phương pháp đề xuất}\label{sec:method}
 
@@ -216,7 +218,7 @@ Tiếp theo, Bảng~\ref{tab:content} so sánh các bộ phát hiện theo nhãn
 \label{tab:content}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
 Bộ phát hiện & TP & FP & FN & Recall (\%) [CI] & Precision (\%) [CI] & F1 & FPR (\%) \\
@@ -261,13 +263,13 @@ Mặc dù luật nguồn gốc đạt recall và F1 cao nhất trong các bộ p
 
 \section{Kết luận}\label{sec:conclusion}
 
-Bài báo này trình bày bộ dữ liệu có yếu tố thời gian gồm 38.792 tên gói do các LLM trọng số mở gợi ý, trong đó có 22.881 tên ảo giác chưa đăng ký và 32 gói rỗng đã được đăng ký. Do tên ảo giác có tính tập trung và thường lặp lại, các kho gói hoàn toàn có thể theo dõi khoảng 1.500 tên. Kết quả thực nghiệm cho thấy các bộ phát hiện dựa trên metadata bỏ sót phần lớn trường hợp đã bị đăng ký do phụ thuộc nhiều vào tuổi gói, trong khi việc so sánh thời điểm tải lên với mô hình gợi ý mang lại cảnh báo dễ giải thích và, trong thiết lập mô phỏng, không bị ảnh hưởng bởi việc chờ đợi hay mua độ phổ biến. Tuy nhiên, sự không nhất quán về thời gian không tự nó chứng minh một gói là đáng ngờ hoặc độc hại, và precision của luật vẫn còn thấp. Bên cạnh đó, nghiên cứu mới chỉ xét PyPI với một bộ câu hỏi và một nhà cung cấp dịch vụ suy luận, thời điểm cutoff có thể chưa chính xác, phần lớn nhãn được gán bằng luật và công cụ hỗ trợ, kết quả phát hiện dựa trên tấn công mô phỏng với chỉ 28 trường hợp thực tế, và luật yêu cầu trình quản lý gói biết được mô hình nào đã gợi ý tên. Trong thời gian tới, nghiên cứu sẽ tiếp tục thu thập ảnh chụp PyPI, mở rộng sang npm và đánh giá danh sách theo dõi trên bộ câu hỏi độc lập.
+Bài báo này trình bày bộ dữ liệu có yếu tố thời gian gồm 38.792 tên gói do các LLM trọng số mở gợi ý, trong đó có 22.881 tên ảo giác chưa đăng ký và 32 gói rỗng đã được đăng ký. Do tên ảo giác có tính tập trung và thường lặp lại, các kho gói hoàn toàn có thể theo dõi khoảng 1.500 tên. Kết quả thực nghiệm cho thấy các bộ phát hiện dựa trên metadata bỏ sót phần lớn trường hợp đã bị đăng ký do phụ thuộc nhiều vào tuổi gói, trong khi việc so sánh thời điểm tải lên với mô hình gợi ý mang lại cảnh báo dễ giải thích và, trong thiết lập mô phỏng, không bị ảnh hưởng bởi việc chờ đợi hay mua độ phổ biến. Tuy nhiên, sự không nhất quán về thời gian không tự nó chứng minh một gói là đáng ngờ hoặc độc hại, và precision của luật vẫn còn thấp. Bên cạnh đó, nghiên cứu mới chỉ xét PyPI với một bộ câu hỏi và một nhà cung cấp dịch vụ suy luận, thời điểm cutoff có thể chưa chính xác, phần lớn nhãn được gán tự động bằng luật, kết quả phát hiện dựa trên tấn công mô phỏng với chỉ 28 trường hợp thực tế, và luật yêu cầu trình quản lý gói biết được mô hình nào đã gợi ý tên. Trong thời gian tới, nghiên cứu sẽ tiếp tục thu thập ảnh chụp PyPI, mở rộng sang npm và đánh giá danh sách theo dõi trên bộ câu hỏi độc lập.
 
 \begin{credits}
 \subsubsection{Đạo đức và công bố dữ liệu.} \sloppy
 Về vấn đề đạo đức, chúng tôi không đăng ký bất kỳ tên nào, không chạy các gói được rà soát và không công bố danh sách tên ảo giác chưa đăng ký. Mã nguồn, cấu trúc dữ liệu, hướng dẫn gán nhãn, tệp kết quả, các bước tái lập và 32 tên ảo giác đã bị đăng ký được công bố tại \url{https://github.com/nguyen-cong-thanh/slopsquatting-provenance}, bộ dữ liệu đầy đủ sẽ được cung cấp khi có yêu cầu.
 
-\subsubsection{Sử dụng công cụ AI.} Các công cụ hỗ trợ dùng để kiểm tra bước trích xuất tên và rà soát nhãn (Mục 2.1 và~\ref{sec:labeling}) là công cụ dựa trên mô hình ngôn ngữ lớn (Claude, GPT-6.1 và các tác nhân LLM). LLM cũng hỗ trợ soạn và dịch bản thảo. Các tác giả đã xem lại mọi kết quả và chịu hoàn toàn trách nhiệm về nội dung.
+\subsubsection{Sử dụng công cụ AI.} Các công cụ dựa trên mô hình ngôn ngữ lớn được sử dụng để hỗ trợ kiểm tra bước trích xuất tên, tra cứu thông tin từ các nguồn trực tuyến và gán nhãn sơ bộ cho tên gói (Mục 2.1 và~\ref{sec:labeling}), đồng thời hỗ trợ soạn và dịch bản thảo. Các tác giả đã kiểm tra thủ công các kết quả và chịu hoàn toàn trách nhiệm về nội dung.
 
 \subsubsection{\discintname} Các tác giả không có xung đột lợi ích nào liên quan đến nội dung bài báo.
 \end{credits}
