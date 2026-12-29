@@ -218,7 +218,7 @@ Name only, $n$-grams + LR & 0 & 0 & 29 & 0.0 [0.0, 11.7] & -- & 0.00 & 0.0 \\
 Metadata only (GB) & 6 & 42 & 23 & 20.7 [9.8, 38.4] & 12.5 [5.9, 24.7] & 0.16 & 25.3 \\
 Name + metadata (GB) & 5 & 40 & 24 & 17.2 [7.6, 34.5] & 11.1 [4.8, 23.5] & 0.14 & 24.1 \\
 Name + metadata, no age (GB) & 3 & 20 & 26 & 10.3 [3.6, 26.4] & 13.0 [4.5, 32.1] & 0.12 & 12.0 \\
-\textbf{Provenance rule} & \textbf{23} & 62 & \textbf{6} & \textbf{79.3} [61.6, 90.2] & \textbf{27.1} [18.8, 37.3] & \textbf{0.40} & 37.4 \\
+\textbf{Provenance rule} & \textbf{23} & 62 & \textbf{6} & \textbf{79.3} [61.6, 90.2] & \textbf{27.1} [18.8, 37.3] & \textbf{0.40} & 37.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -227,7 +227,7 @@ Although the provenance rule achieves the highest recall and F1-score among the 
 
 \subsection{Analysis}\label{sec:analysis}
 
-\smallskip\noindent\emph{Recurrence and name shapes.} Hallucinated names are not randomly distributed. Among these 15,274 names, only 273 account for a quarter of all hallucinated mentions and 1,627 for half, although 71.4\% appear only once. When asked nine more times, the current models repeated 69\% to 94\% of the selected name and question pairs, and older versions 38\% to 64\%. These rates describe the selected prompts rather than all prompts. In addition, 1,470 names can still be registered and were suggested by at least three models or for at least ten questions. They carry 42.9\% of hallucinated mentions and thus form a natural watch list. In terms of form, 57.0\% of names bear no relation to any known package, 18.8\% extend a popular name and only 0.9\% are one-character typos, which suggests that similarity-based defenses would reach only about 28\% of them. Moreover, 21 of the 32 registrations appear deliberate.
+\smallskip\noindent\emph{Recurrence and name shapes.} Hallucinated names are not randomly distributed. Among these 15,274 names, only 273 account for a quarter of all hallucinated mentions and 1,627 for half, although 71.4\% appear only once. When asked nine more times, the current models repeated 69\% to 94\% of the selected name and question pairs, and older versions 38\% to 64\%. These rates describe the selected prompts rather than all prompts. In addition, 1,470 names can still be registered and were suggested by at least three models or for at least ten questions. They carry 42.9\% of hallucinated mentions and thus form a natural watch list. In terms of form, 57.0\% of names bear no relation to any known package, 18.8\% extend a popular name and only 0.9\% are one-character typos, which suggests that similarity-based defenses would reach only about 28\% of them. Moreover, 21 of the 32 registrations carry registrant signals, such as template text or a bare name reservation.
 
 \smallskip\noindent\emph{Why metadata detectors fail.} The main reason is package age, as 22 of the 28 registered hallucinations are more than a year old. Of these, the metadata detector catches only 5, whereas the rule catches 20. When each case is matched with 20 genuine packages of similar age, the metadata detector identifies 8 cases at 13.4\% FPR, whereas the rule identifies 25 at a higher FPR of 19.1\%.
 
